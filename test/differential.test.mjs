@@ -8,6 +8,8 @@ import { compilePolicy } from '../src/index.mjs';
 
 const cases = new Map(Object.entries(data.grammar.families).flatMap(([family,bs])=>bs.map(b=>[b.id,{family,...b}])));
 const scenarios = ['finite','empty','error','cancel'];
+// Prefer the subpath for colliding legacy names; use root only for root-only profiles.
+const nativeOperator = profile => profile.imports.includes('rxjs/operators') ? native[profile.name] : rx[profile.name];
 const has=(o,k)=>Object.hasOwn(o,k);
 
 // Compare public protocol and named external connections, not internal object identity.
@@ -99,7 +101,7 @@ function runFixture(profile,b,scenario,full,useCompiler){
     const o=full?{...required,...optional}:required;
     const opt=k=>has(o,k)?[o[k]]:[];
     const reference=()=>{
-      const f=native[name];
+      const f=nativeOperator(profile);
       switch(name){
         case 'map':return f(o.project,o.thisArg);
         case 'mapTo':return f(o.value);
@@ -212,7 +214,7 @@ test('M06 profile inventory: every export name and grammar variant accounted for
   assert.equal(new Set(tests.map(p=>p.name)).size,114);
   assert.equal(tests.reduce((sum,p)=>sum+p.variants.length,0),120);
   assert.equal(new Set(tests.flatMap(p=>p.variants.map(v=>v.caseId))).size,111);
-  for(const p of tests)assert.equal(typeof native[p.name],'function',p.name);
+  for(const p of tests)assert.equal(typeof nativeOperator(p),'function',p.name);
 });
 for(const p of tests)test('M06 '+p.name,()=>{
   for(const v of p.variants)for(const scenario of scenarios)for(const full of [false,true]){

@@ -17,7 +17,7 @@ M06 has four layers:
 
 ## 2. Differential oracle
 
-[test/differential.test.mjs](test/differential.test.mjs) contains a direct reference adapter for each native operator name (including legacy aliases), separate from compiler dispatch. Both sides use fresh sources, control streams, state, callbacks and TestScheduler. Each of the 120 profile variants runs in four source scenarios (finite, empty, error, early cancellation), with required-only and representative configured operands. That is 960 planned trace comparisons. Native operator names are resolved through rxjs/operators to avoid root static-function name collisions.
+[test/differential.test.mjs](test/differential.test.mjs) contains a direct reference adapter for each native operator name (including legacy aliases), separate from compiler dispatch. Both sides use fresh sources, control streams, state, callbacks and TestScheduler. Each of the 120 profile variants runs in four source scenarios (finite, empty, error, early cancellation), with required-only and representative configured operands. That is 960 planned trace comparisons. Native operator names are resolved using each M01 profile's actual import paths: prefer rxjs/operators for colliding legacy names, and use the root export for root-only onErrorResumeNextWith.
 
 Trace fields are virtual time, next values, error/complete, subscription opening/teardown of named upstream and inner/control sources, user projection/predicate/reducer/hook invocation and nested Observable outputs. A window or keyed group is recorded and subscribed immediately; routing subscribes to both branches. Manual connectables are explicitly connected; share/refCount use multiple and late consumers. At the observation horizon all subscriptions are closed. Errors are normalized by name/message and selected metadata, not stack trace or object identity.
 
@@ -38,6 +38,10 @@ npm run test:algebra
 
 The CI workflow runs structural checks, native construction, runtime and differential tests, algebra regressions, TypeScript checking and the shopping-cart example. A successful CI run is the acceptance criterion for the initial milestone scope. The dependency registry is unavailable in the authoring container; the test results must be confirmed via GitHub Actions or locally with dependencies installed.
 
-## 5. Limits
+## 5. Verification history
+
+The first CI execution passed 159 of 161 tests. Both failures concerned the differential oracle resolving the root-only onErrorResumeNextWith from the operators subpath. The oracle now follows the profile import inventory. This was a test harness defect, not a compiler behavioral mismatch. See [first CI run](https://github.com/hansschenker/rxjs-topology-policy/actions/runs/47344324084).
+
+## 6. Limits
 
 No finite test suite proves exhaustive behavioral parity. This suite establishes broad profile coverage with a fixed observation horizon and deterministic fixtures, not all scheduler implementations, arbitrary callback behavior, numerical corner cases, reentrancy patterns, custom ObservableInput interop or deprecated overloads. M04 is a conditional law catalogue with proof sketches, not a machine-checked proof. Later research can add randomized model-based testing, explicit transition systems and more adversarial traces without changing the 10-topology / 29-term teaching vocabulary.
