@@ -55,14 +55,15 @@ function renderFlowchart(source, slug) {
   if(lines.shift()!=='flowchart TD') return null;
   const labels=new Map(), edges=[];
   for(const line of lines){
-    const m=line.match(/^([\w]+)\["([^"]+)"\]\s*-->\s*([\w]+)\["([^"]+)"\]$/);
+    const m=line.match(/^(\w+)(?:\["([^"]+)"\])?\s*-->\s*(\w+)(?:\["([^"]+)"\])?$/);
     if(!m)return null;
     for(const [id,label] of [[m[1],m[2]],[m[3],m[4]]]){
-      if(labels.has(id)&&labels.get(id)!==label)return null;
-      labels.set(id,label);
+      if(label&&labels.has(id)&&labels.get(id)!==undefined&&labels.get(id)!==label)return null;
+      if(label||!labels.has(id))labels.set(id,label);
     }
     edges.push([m[1],m[3]]);
   }
+  for(const [id,label] of labels)if(label===undefined)labels.set(id,id);
   if(!edges.length)return null;
   // Layer a directed acyclic graph by longest path from a root.
   // This supports both chains and the two-input grammar diagram.
