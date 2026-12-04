@@ -78,3 +78,8 @@ M05's compiler dispatch is a construction rule. It delegates fused projections t
 [algebra.json](algebra.json) is the machine-readable law and counterexample catalogue. [test/algebra.test.mjs](test/algebra.test.mjs) exercises every ID; [verify-algebra.mjs](verify-algebra.mjs) ensures the catalogue and test IDs agree. These regression witnesses are not formal proofs over arbitrary JavaScript or all schedules. See also [VERIFICATION.md](VERIFICATION.md) for M06's profile-based differential tests.
 
 Reference source: [concatMap](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatMap.ts), [concatAll](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/concatAll.ts), [mergeInternals](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/mergeInternals.ts), [exhaustMap](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/exhaustMap.ts), [share](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/share.ts).
+
+
+## 6. Acceptance
+
+All 27 law/counterexample regressions passed in the [successful native CI run](https://github.com/hansschenker/rxjs-topology-policy/actions/runs/47344492018). This accepts the declared M04 catalogue and finite regression scope, not a universally verified rewrite system.

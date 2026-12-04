@@ -55,9 +55,9 @@ Six groups: event (6), control (4), memory (4), admission (4), action (8), repre
 | M01 | Complete pipeable operator classification | Complete |
 | M02 | Normalize and reduce named policy vocabulary | Complete (analytical mapping) |
 | M03 | Specify legal topology-policy combinations and required configuration | Complete (structural grammar) |
-| M04 | Establish derivation/composition rules | Law catalogue and regression suite implemented |
+| M04 | Establish derivation/composition rules | Complete (15 conditional laws, 12 counterexamples; CI passed) |
 | M05 | Implement policy-oriented API | Complete (127 cases; baseline CI passed) |
-| M06 | Verify RxJS 7.8.2 behavioral parity | Differential suite implemented; acceptance requires CI |
+| M06 | Verify RxJS 7.8.2 behavioral parity | Complete for declared test scope (960 comparisons; CI passed) |
 
 ## M03 — Topology and Policy Grammar
 
@@ -98,10 +98,27 @@ Run `npm install && npm run check` in Node 22+. Structural compiler dispatch che
 
 - [Algebra of typed topologies and policies](ALGEBRA.md) — 15 conditional laws, 12 counterexamples and observation levels.
 - [Machine-readable laws](algebra.json) and [ordered composition functions](src/composition.mjs).
-- [Behavioral verification](VERIFICATION.md) — 114 operator names, 120 grammar variants, four source scenarios and two configuration forms (960 planned differential comparisons).
+- [Behavioral verification](VERIFICATION.md) — 114 operator names, 120 grammar variants, four source scenarios and two configuration forms (960 differential comparisons passed).
 - [Differential tests](test/differential.test.mjs) and [algebra tests](test/algebra.test.mjs).
 
 Run `npm run check` on Node 22 with pinned dependencies. CI is the acceptance gate. Tests cover a declared finite domain; neither the law catalogue nor the differential suite proves unrestricted equivalence or exhaustive behavioral parity.
+
+## Acceptance — 4 December 2026
+
+**M01–M06 complete for their documented initial scopes.** Native CI succeeded at commit `1773852c3331f4f892d19f3f09c7f93a6b75d7c9` ([GitHub Actions run 47344492018](https://github.com/hansschenker/rxjs-topology-policy/actions/runs/47344492018)).
+
+| Acceptance check | Result |
+| --- | --- |
+| M01/M02/M03 catalogue validation | Pass |
+| 127-case dependency-free dispatch check | Pass |
+| M04 catalogue: 15 conditional laws + 12 counterexamples | Pass |
+| M06: 114 operator names / 120 variants × 4 scenarios × 2 configurations | 960 trace comparisons passed |
+| Native construction and focused runtime tests | Pass |
+| Combined Node test runner | 161 passed, 0 failed, 0 skipped |
+| TypeScript compiler | Pass |
+| Shopping-cart workflow example | Pass |
+
+The initial failed run exposed an import-path defect in the reference test harness (root-only onErrorResumeNextWith). After correcting the oracle, all tests passed. No compiler change was required by that failure. The acceptance result establishes coverage of the specified finite tests, not universal behavioral equivalence. M04 proofs remain conditional arguments with regression witnesses, not machine-checked proofs; M06 tests the adapter against the same native backend rather than proving an independent RxJS implementation.
 
 ## Documents
 
