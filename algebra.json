@@ -1,0 +1,233 @@
+{
+  "milestone": "M04",
+  "version": "7.8.2",
+  "equivalence": {
+    "V": "ordered next values only",
+    "N": "timed next/error/complete observations",
+    "L": "N plus intervals of named external source and inner subscriptions, excluding internal graph identity",
+    "E": "L plus declared ordered user-callback/effect trace"
+  },
+  "laws": [
+    {
+      "id": "A01",
+      "title": "Identity",
+      "equation": "id ; p ≡ p ≡ p ; id",
+      "assumptions": "Well-typed pure identity on ordinary Observable-to-Observable functions; exclude intermediate graph identity.",
+      "level": "N,L",
+      "argument": "Identity does not alter the outer protocol or upstream ownership. Composition just passes the description to p.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A02",
+      "title": "Associativity of description composition",
+      "equation": "(p ; q) ; r ≡ p ; (q ; r)",
+      "assumptions": "Type-compatible ordinary unary functions; fixed function instances and application order; no evaluation introduced by grouping.",
+      "level": "N,L,E",
+      "argument": "Both parenthesizations apply the same functions in the same order: r(q(p(source))). No claim about reordering merge or concat dataflows.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A03",
+      "title": "Map identity",
+      "equation": "map(id) ≡ id",
+      "assumptions": "Pure total unary identity; compare source and destination signals, not intermediate Subscriber identity.",
+      "level": "N,L",
+      "argument": "Each next is forwarded with its value; terminal signals propagate.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A04",
+      "title": "Map fusion",
+      "equation": "map(f) ; map(g) ≡ map(g ∘ f)",
+      "assumptions": "Pure total value-only projections; do not depend on index, this, wall time, external state, or reentrant effects.",
+      "level": "N,L",
+      "argument": "For each next(x), both evaluate g(f(x)); complete/error propagate.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A05",
+      "title": "Filter fusion",
+      "equation": "filter(p) ; filter(q) ≡ filter(x => p(x) && q(x))",
+      "assumptions": "Pure total value-only predicates; short-circuit &&; no dependence on filtered index or mutable state.",
+      "level": "N,L",
+      "argument": "A value passes both exactly when p and q are true; both evaluate q only for p-matches.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A06",
+      "title": "Prefix bound",
+      "equation": "take(n) ; take(m) ≡ take(min(n,m))",
+      "assumptions": "n,m nonnegative safe integers; compare source-to-sink, not intermediate connections; no external inspection of internal subscriber graph.",
+      "level": "N,L",
+      "argument": "At most min(n,m) values are forwarded; close source at that limit or source termination; zero connects to neither original source.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A07",
+      "title": "Prefix suppression",
+      "equation": "skip(n) ; skip(m) ≡ skip(n+m)",
+      "assumptions": "n,m nonnegative safe integers and safe sum; no external inspection of internal subscriber graph.",
+      "level": "N,L",
+      "argument": "Exactly the first n+m values are suppressed, or all available values if fewer.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A08",
+      "title": "Seeded final fold",
+      "equation": "scan(f,s) ; last() ≡ reduce(f,s)",
+      "assumptions": "Nonempty successfully completing source; pure total reducer with same index convention; only compare output notifications and original source connection.",
+      "level": "N,L",
+      "argument": "Both update the same accumulator; the final scan state is selected at successful completion.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A09",
+      "title": "Protocol round-trip",
+      "equation": "materialize() ; dematerialize() ≡ id",
+      "assumptions": "Well-formed Observable protocol; no intervention between encode/decode; compare external notifications, not internal terminal encoding or teardown ordering.",
+      "level": "N",
+      "argument": "Encoded next/error/complete are decoded to original next/error/complete; decode closes at the encoded terminal.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A10",
+      "title": "Unbounded merge derivation",
+      "equation": "mergeMap(f) ≡ map(f) ; mergeAll()",
+      "assumptions": "Unbounded concurrency, pure total referentially transparent projection returning equivalent cold descriptions; no synchronous reentrant source emissions; no legacy result selector.",
+      "level": "N",
+      "argument": "Every outer next describes one inner and admits it immediately; output is the merge of those inner signals. No claim for finite capacity or effectful f.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A11",
+      "title": "Concat associativity",
+      "equation": "concat(concat(a,b),c) ≡ concat(a,concat(b,c))",
+      "assumptions": "Finite cold independent sources; no scheduler parameter, reentrant actions, or observation of intermediate graph; no mutation from description construction.",
+      "level": "N,L",
+      "argument": "A, B, C connect in order; an error prevents later connections.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A12",
+      "title": "Constant projection specialization",
+      "equation": "mapTo(k) ≡ map(() => k)",
+      "assumptions": "Constant value is captured at description construction; compare next and terminal signals, not function identity.",
+      "level": "N,L",
+      "argument": "Both emit k for each input next.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A13",
+      "title": "Concat admission specialization",
+      "equation": "concatMap(f) ≡ mergeMap(f,1)",
+      "assumptions": "Same projection, no legacy result selector; RxJS 7.8.2 defines concatMap via mergeMap with concurrency 1.",
+      "level": "N,L,E",
+      "argument": "Both use the same bounded merge implementation, so admission/projection timing matches.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A14",
+      "title": "Concat inner specialization",
+      "equation": "concatAll() ≡ mergeAll(1)",
+      "assumptions": "Same higher-order input and RxJS 7.8.2 implementations.",
+      "level": "N,L,E",
+      "argument": "concatAll delegates to mergeAll with capacity one.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    },
+    {
+      "id": "A15",
+      "title": "Policy compilation homomorphism (by construction)",
+      "equation": "compile(p ; q) = compose(compile(p),compile(q))",
+      "assumptions": "Only operator-kind compiled results with compatible ports. Compose means ordered description application, not optimization or new source connection.",
+      "level": "N,L,E",
+      "argument": "The implementation applies the two native adapter functions in sequence; no operator is executed until connection.",
+      "status": "conditional law; executable regression witness, not machine-checked proof"
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "C01",
+      "title": "Fused concat vs eager map",
+      "equation": "concatMap(f) ≠ map(f) ; concatAll()",
+      "reason": "Queued outer values invoke f at different times.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C02",
+      "title": "Fused exhaust vs eager map",
+      "equation": "exhaustMap(f) ≠ map(f) ; exhaustAll()",
+      "reason": "Rejected outer work never invokes f in exhaustMap.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C03",
+      "title": "Indexed filter fusion",
+      "equation": "filter(p) ; filter(q) ≠ filter(p && q)",
+      "reason": "q's index in the second filter counts only values admitted by p.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C04",
+      "title": "Empty final fold",
+      "equation": "scan(f,s) ; last() ≠ reduce(f,s)",
+      "reason": "An empty source yields EmptyError for last; seeded reduce emits its seed.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C05",
+      "title": "Moving sharing across projection",
+      "equation": "map(f) ; share() ≠ share() ; map(f)",
+      "reason": "Projection effects execute once per upstream value vs once per consumer.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C06",
+      "title": "Scheduling targets",
+      "equation": "subscribeOn(s,d) ≠ observeOn(s,d)",
+      "reason": "The former delays opening upstream; the latter schedules downstream notifications.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C07",
+      "title": "Boundary completion",
+      "equation": "bufferWhen(f) and windowWhen(f) do not have identical boundary rules",
+      "reason": "The closing notifier's completion reopens windows but does not close buffers.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C08",
+      "title": "Flattening policies",
+      "equation": "switchMap(f) ≠ concatMap(f)",
+      "reason": "Overlap causes cancellation versus queuing.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C09",
+      "title": "Protocol encoding is not an inspection",
+      "equation": "materialize() ≠ tap(observer)",
+      "reason": "Terminal error becomes an ordinary notification value and completion after encoding.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C10",
+      "title": "Retry and repeat",
+      "equation": "retry(1) ≠ repeat(1)",
+      "reason": "Different terminal triggers and count meanings.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C11",
+      "title": "Zero-count vs empty error",
+      "equation": "take(0) ≠ first()",
+      "reason": "take(0) completes without connection; first may error after empty completion.",
+      "status": "negative regression witness"
+    },
+    {
+      "id": "C12",
+      "title": "Noncommutative composition",
+      "equation": "map(f) ; filter(p) ≠ filter(p) ; map(f)",
+      "reason": "The predicate observes different values.",
+      "status": "negative regression witness"
+    }
+  ]
+}

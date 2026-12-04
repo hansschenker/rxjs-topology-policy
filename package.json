@@ -1,6 +1,6 @@
 {
   "name": "rxjs-topology-policy",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,12 +13,14 @@
     }
   },
   "scripts": {
-    "verify": "node verify.mjs && node verify-normalization.mjs && node verify-grammar.mjs",
+    "verify": "node verify.mjs && node verify-normalization.mjs && node verify-grammar.mjs && node verify-algebra.mjs",
     "test:coverage": "node --test test/coverage.test.mjs",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run verify && npm test && npm run typecheck",
-    "example": "node examples/shopping-cart.mjs"
+    "example": "node examples/shopping-cart.mjs",
+    "test:differential": "node --test test/differential.test.mjs",
+    "test:algebra": "node --test test/algebra.test.mjs"
   },
   "dependencies": {
     "rxjs": "7.8.2"

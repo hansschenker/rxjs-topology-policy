@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const data=JSON.parse(fs.readFileSync(new URL('./algebra.json',import.meta.url),'utf8'));
+const test=fs.readFileSync(new URL('./test/algebra.test.mjs',import.meta.url),'utf8');
+const ids=[...data.laws,...data.counterexamples].map(x=>x.id).sort();
+const present=[...test.matchAll(/^ (A\d\d|C\d\d):/gm)].map(x=>x[1]).sort();
+assert.equal(new Set(ids).size,ids.length);
+assert.deepEqual(present,ids);
+for(const l of data.laws)assert.ok(l.assumptions&&l.argument&&data.equivalence[l.level.split(',')[0]]);
+console.log('PASS M04 catalogue: '+data.laws.length+' laws and '+data.counterexamples.length+' counterexamples.');

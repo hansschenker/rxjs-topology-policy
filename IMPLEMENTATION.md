@@ -17,7 +17,7 @@ flowchart TD
   E --> F["RxJS 7.8.2 execution on connection"]
 ```
 
-The class-free compiler translates validated, named grammar cases into RxJS 7.8.2 public APIs. It is an adapter compiler, not a new stream interpreter. It deliberately does not rewrite fused higher-order operators into map plus flatten, and does not rely on unproven M04 algebraic laws. M04 remains open.
+The class-free compiler translates validated, named grammar cases into RxJS 7.8.2 public APIs. It is an adapter compiler, not a new stream interpreter. It deliberately does not rewrite fused higher-order operators into map plus flatten, and does not rely on unproven M04 algebraic laws. M04 now documents conditional algebraic laws; the compiler still avoids automatic rewrites.
 
 All 127 M03 cases (111 operator cases plus 16 source/sink cases) have compiler dispatch coverage; this also covers the 114 public pipeable-name profiles through their 120 profile-to-case references. Aliases share adapters; the grammar and existing atlas are unchanged.
 
@@ -120,7 +120,7 @@ npm run example
 
 Node.js 22+ is required for JSON import attributes. RxJS and TypeScript are pinned. The zero-dependency coverage test injects a fake backend that cannot subscribe: it checks every grammar case with required and representative optional operands, output kind and invalid inputs. The native-RxJS test suite checks subscription laziness, projection admission timing, cancellation under virtual time, group boundaries, notifier subscription order, reconnect counts, seed/default presence, sharing, manual connect, routing, protocol and source/sink behavior. Type tests check public convenience signatures. These tests are not an exhaustive independent 114-operator behavioral parity suite.
 
-During authoring, the dispatch check was executed against all 127 cases using a fake backend, both minimal and representative optional operand forms. All 127 passed and 8 negative cases rejected. This environment has no installed RxJS package and cannot reach the npm registry, so native RxJS tests and TypeScript resolution against RxJS must run in a dependency-enabled environment (e.g. GitHub Actions). Do not treat structural validation as M06 parity. M04 and M06 remain open.
+During authoring, the dispatch check was executed against all 127 cases using a fake backend, both minimal and representative optional operand forms. All 127 passed and 8 negative cases rejected. This environment has no installed RxJS package and cannot reach the npm registry, so native RxJS tests and TypeScript resolution against RxJS must run in a dependency-enabled environment (e.g. GitHub Actions). Do not treat structural validation as M06 parity. See [M04](ALGEBRA.md) and [M06](VERIFICATION.md) for the subsequent law catalogue and profile-level differential suite.
 
 ## 7. Files
 

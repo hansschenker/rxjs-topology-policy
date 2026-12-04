@@ -4,7 +4,7 @@
 
 Created by Hans Schenker with the help of OpenAI ChatGPT (GPT-6.2).
 
-**M01 + M02 + M03 + M05 — 4 December 2026 · RxJS 7.8.2**
+**M01 + M02 + M03 + M04 + M05 + M06 — 4 December 2026 · RxJS 7.8.2**
 
 > Learn the topologies. Understand the policies. Derive the operators.
 
@@ -55,9 +55,9 @@ Six groups: event (6), control (4), memory (4), admission (4), action (8), repre
 | M01 | Complete pipeable operator classification | Complete |
 | M02 | Normalize and reduce named policy vocabulary | Complete (analytical mapping) |
 | M03 | Specify legal topology-policy combinations and required configuration | Complete (structural grammar) |
-| M04 | Establish derivation/composition rules | Open |
-| M05 | Implement policy-oriented API | Implemented (127 cases; structural validation passed) |
-| M06 | Verify RxJS 7.8.2 behavioral parity | Open |
+| M04 | Establish derivation/composition rules | Law catalogue and regression suite implemented |
+| M05 | Implement policy-oriented API | Complete (127 cases; baseline CI passed) |
+| M06 | Verify RxJS 7.8.2 behavioral parity | Differential suite implemented; acceptance requires CI |
 
 ## M03 — Topology and Policy Grammar
 
@@ -92,7 +92,16 @@ of(1, 2, 3).pipe(
 - [Shopping-cart workflow](examples/shopping-cart.mjs)
 - [Verification workflow](.github/workflows/verify.yml) and [native construction coverage](test/native-coverage.test.mjs)
 
-Run `npm install && npm run check` in Node 22+. Structural compiler dispatch checks passed for every case during authoring; native-RxJS runtime and type tests require dependency installation. M04 algebraic laws and M06 independent behavioral parity are not claimed.
+Run `npm install && npm run check` in Node 22+. Structural compiler dispatch checks passed for every case during authoring; native-RxJS runtime and type tests require dependency installation. M04 now documents conditional laws; M06 compares the compiler with native operators. Exhaustive behavioral parity is not claimed.
+
+## M04 — Algebra and M06 — Behavioral Verification
+
+- [Algebra of typed topologies and policies](ALGEBRA.md) — 15 conditional laws, 12 counterexamples and observation levels.
+- [Machine-readable laws](algebra.json) and [ordered composition functions](src/composition.mjs).
+- [Behavioral verification](VERIFICATION.md) — 114 operator names, 120 grammar variants, four source scenarios and two configuration forms (960 planned differential comparisons).
+- [Differential tests](test/differential.test.mjs) and [algebra tests](test/algebra.test.mjs).
+
+Run `npm run check` on Node 22 with pinned dependencies. CI is the acceptance gate. Tests cover a declared finite domain; neither the law catalogue nor the differential suite proves unrestricted equivalence or exhaustive behavioral parity.
 
 ## Documents
 
