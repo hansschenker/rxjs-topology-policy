@@ -1,0 +1,88 @@
+# RxJS — Topology and Policy Atlas
+
+### From Typed Topology to Policy to Operator
+
+Created by Hans Schenker with the help of OpenAI ChatGPT (GPT-6.2).
+
+**Initial atlas — 4 December 2026 · RxJS 7.8.2**
+
+> Learn the topologies. Understand the policies. Derive the operators.
+
+RxJS is a reactive workflow engine. Its operator vocabulary can be understood through typed dataflow structures, behavioral policies and configuration, rather than memorized as unrelated names.
+
+```mermaid
+flowchart TD
+  T["Typed Topology — structure, ports, cardinality"] --> P["Policy — behavior and execution"]
+  P --> O["Operator — configured implementation"]
+  O --> W["Business workflow — composition"]
+```
+
+## Initial results
+
+| Measure | Count |
+| --- | ---: |
+| TDT structural patterns | 10 |
+| Pipeable names in rxjs/operators | 113 |
+| Pipeable names in root Operators section | 107 |
+| Distinct pipeable names in their union | 114 |
+| Classified | 114 |
+| Policy families used by pipeable operators | 11 |
+| Distinct qualified policy choices | 72 |
+| Distinct unqualified policy labels | 66 |
+
+The **82** topology + qualified-choice count is an initial descriptive vocabulary, not a proven minimum or exact learning burden. Policy families are categories, not additional choices in that count. Some familiar names are aliases; same-named choices in different families need not mean the same thing. Parameters and defaults do not count as policy names. Production-only choices are recorded separately.
+
+## Documents
+
+- [Complete operator atlas](ATLAS.md) — every pipeable export, with topology, policies and behavior.
+- [Machine-readable classification](atlas.json) — typed topology catalogue, policy dictionary and verified inventory.
+- [API boundary](API-BOUNDARY.md) — sources, static combinators, sharing, consumption and other API roles.
+- [Derivation principles](DERIVATION.md) — policy specialization, composition and semantic caveats.
+
+## Two dimensions
+
+| Structural pattern | TDT ports | Cω example |
+| --- | --- | --- |
+| Production | 0 → 1 | ∅ → T* |
+| Transformation | 1 → 1 | T* → R* |
+| Combination | N → 1 | A* × B* → R* |
+| Distribution | 1 → N | T* → T* × … × T* |
+| Dynamic Expansion | 1 → 1, internal dynamic fan-out | T* → (R*)* |
+| Flattening | 1 → 1, internal fan-in | (T*)* → T* |
+| Buffering | 1 → 1 | T* → [T]* |
+| Windowing | 1 → 1, internal fan-out | T* → (T*)* |
+| Consumption | 1 → 0 | T* → ∅ |
+| Feedback | cycle | Action* → Model* → Action* |
+
+These are the ten composable patterns of [Typed Dataflow Topology](https://github.com/hansschenker/rxjs-tdt), not disjoint primitive graph operations. Distribution refers to execution or routing rather than a literal function signature.
+
+The behavioral dimension contains topology-local value, coordination and boundary families, plus eight cross-cutting families: concurrency, timing, scheduling, lifetime, sharing, recovery, observation and protocol. The separate source family describes production choices outside the pipeable inventory.
+
+| Topology | Policy | Operator |
+| --- | --- | --- |
+| Flattening | concurrency.switch | switchAll |
+| Dynamic Expansion + Flattening | concurrency.switch | switchMap |
+| Buffering | boundary.time | bufferTime |
+| Windowing | boundary.time | windowTime |
+| Feedback | lifetime.error + lifetime.reconnect | retry |
+| Transformation (pass-through) | observation.finalize | finalize |
+| Transformation | protocol.encode | materialize |
+
+## Verification
+
+Run `node verify.mjs`. This checks coverage and policy references against the checked-in inventory. The inventory was extracted from the tagged [subpath exports](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/operators/index.ts) and [root exports](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/index.ts) and compared programmatically during authoring. This is inventory validation, not an implementation or behavioral equivalence test.
+
+## Related projects
+
+- [rxjs-tdt](https://github.com/hansschenker/rxjs-tdt) — typed structures.
+- [rxjs-type-notation](https://github.com/hansschenker/rxjs-type-notation) — Cω types.
+- [rxjs-formal-way](https://github.com/hansschenker/rxjs-formal-way) — formal operator semantics.
+- [rxjs-fp](https://github.com/hansschenker/rxjs-fp) — functional implementation.
+- [rxjs-top-down-teaching](https://github.com/hansschenker/rxjs-top-down-teaching) — workflow-first teaching.
+
+## Contributors and attribution
+
+- Hans Schenker — original idea, architectural intuition, teaching direction.
+- OpenAI ChatGPT (GPT-6.2) — AI-assisted classification, policy taxonomy, documentation and inventory validation.
+
+This is project-level attribution, not a claim that the AI owns a GitHub account or legal authorship.
