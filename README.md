@@ -4,7 +4,7 @@
 
 Created by Hans Schenker with the help of OpenAI ChatGPT (GPT-6.2).
 
-**Initial atlas — 4 December 2026 · RxJS 7.8.2**
+**M01 + M02 — 4 December 2026 · RxJS 7.8.2**
 
 > Learn the topologies. Understand the policies. Derive the operators.
 
@@ -31,6 +31,33 @@ flowchart TD
 | Distinct unqualified policy labels | 66 |
 
 The **82** topology + qualified-choice count is an initial descriptive vocabulary, not a proven minimum or exact learning burden. Policy families are categories, not additional choices in that count. Some familiar names are aliases; same-named choices in different families need not mean the same thing. Parameters and defaults do not count as policy names. Production-only choices are recorded separately.
+
+## M02 — Normalized Policy Vocabulary
+
+| Metric | M01 | M02 |
+| --- | ---: | ---: |
+| Typed topologies | 10 | 10 |
+| Named policy choices / reusable terms | 72 | 29 |
+| Combined named vocabulary | 82 | 39 |
+| Pipeable names accounted for | 114 | 114 |
+
+Six groups: event (6), control (4), memory (4), admission (4), action (8), representation & clock (3). M02 maps every M01 policy to a reusable term set plus recipe sketch and projects the mapping onto all 114 operators. The original atlas is preserved. The count is a teaching vocabulary convention, not a proven semantic minimum. Roles, configuration, state, ordered rules and recipe distinctions still matter.
+
+- [M02 normalization analysis and complete mapping](NORMALIZATION.md)
+- [M02 normalized operator atlas](NORMALIZED-ATLAS.md)
+- [Machine-readable normalization](normalization.json)
+- Run `node verify-normalization.mjs` to check coverage.
+
+## Milestones
+
+| Milestone | Objective | Status |
+| --- | --- | --- |
+| M01 | Complete pipeable operator classification | Complete |
+| M02 | Normalize and reduce named policy vocabulary | Complete (analytical mapping) |
+| M03 | Specify legal topology-policy combinations and required configuration | Open |
+| M04 | Establish derivation/composition rules | Open |
+| M05 | Implement policy-oriented API | Open |
+| M06 | Verify RxJS 7.8.2 behavioral parity | Open |
 
 ## Documents
 
