@@ -127,7 +127,8 @@ During authoring, the dispatch check was executed against all 127 cases using a 
 - [Compiler core](src/compiler.mjs) — dependency-injected adapter selection.
 - [Public API](src/index.mjs) and [TypeScript declarations](src/index.d.mts).
 - [Structural dispatch tests](test/coverage.test.mjs).
-- [Native RxJS tests](test/runtime.test.mjs) and [type tests](test/types.test.mts).
+- [Native RxJS execution tests](test/runtime.test.mjs), [native construction coverage for all 127 cases and all profile variants](test/native-coverage.test.mjs), and [type tests](test/types.test.mts).
+- [GitHub Actions workflow](.github/workflows/verify.yml) — verifies the atlas, dispatch, native runtime, types and example on Node.js 22. It supports manual workflow dispatch.
 - [Shopping-cart example](examples/shopping-cart.mjs).
 - [Package](package.json) and [TypeScript configuration](tsconfig.json).
 

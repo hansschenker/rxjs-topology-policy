@@ -90,6 +90,7 @@ of(1, 2, 3).pipe(
 - [Public API](src/index.mjs) and [compiler](src/compiler.mjs)
 - [TypeScript declarations](src/index.d.mts)
 - [Shopping-cart workflow](examples/shopping-cart.mjs)
+- [Verification workflow](.github/workflows/verify.yml) and [native construction coverage](test/native-coverage.test.mjs)
 
 Run `npm install && npm run check` in Node 22+. Structural compiler dispatch checks passed for every case during authoring; native-RxJS runtime and type tests require dependency installation. M04 algebraic laws and M06 independent behavioral parity are not claimed.
 
