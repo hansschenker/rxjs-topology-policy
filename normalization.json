@@ -1,0 +1,3846 @@
+{
+  "milestone": "M02",
+  "version": "7.8.2",
+  "baseline": "atlas.json",
+  "baselineCommit": "72c2ef7495306158d67d71c8131fb7417fe4e937",
+  "status": "Analytical normalization; coverage checked, semantic minimality and behavioral parity unproved",
+  "countingConvention": "Named vocabulary entries only; generic rule syntax, roles, parameters, state and composed recipes are not counted as primitive names. No claim of equal expressive power without recipe details.",
+  "counts": {
+    "topologies": 10,
+    "originalQualifiedPolicies": 72,
+    "normalizedGroups": 6,
+    "normalizedTerms": 29,
+    "operators": 114,
+    "originalTopologyAndPolicyCount": 82,
+    "normalizedTopologyAndTermCount": 39,
+    "originalSignatureCollisionGroups": 14
+  },
+  "groups": {
+    "event": {
+      "next": "A value notification, with an explicit source or control origin.",
+      "error": "A terminal failure notification, with its error payload.",
+      "complete": "A successful terminal notification.",
+      "subscribe": "Opening a connection; distinguish upstream, inner and consumer connections.",
+      "unsubscribe": "Early closure/cancellation of a connection; distinct from complete/error.",
+      "finalize": "Teardown of a connection for any termination reason; may follow early unsubscribe or a terminal notification."
+    },
+    "control": {
+      "count": "Test a cardinality or index in a named scope (values, matches, connections, attempts, pending items).",
+      "predicate": "Test a condition on values or state; evaluation point, index, inclusive rule and comparison are explicit.",
+      "signal": "Use notifications from a named control Observable; identify which notification, its lifetime and subscription order.",
+      "time": "Use a clock or timer source to define a duration, deadline, period or age bound. Time does not originate in the rule itself."
+    },
+    "memory": {
+      "all": "Retain a collection, set, or keyed registry; shape, ordering, bounds and ownership are explicit.",
+      "latest": "Retain a current or previous item, possibly per input/key; distinguish absent from undefined and clear on consumption when needed.",
+      "fifo": "Retain pending items in arrival order; enqueue/dequeue, capacity, matching and release rules are explicit.",
+      "fold": "Maintain state by applying a reducer; seed, initialization, update and emission timing are explicit."
+    },
+    "admission": {
+      "merge": "Admit overlapping work; optionally bound active connections and queue at capacity.",
+      "switch": "Close previous admitted connection before admitting latest work.",
+      "concat": "Queue until capacity is available; admit one at a time.",
+      "exhaust": "Ignore incoming work while busy; distinguish rejection of work from loss of its payload."
+    },
+    "action": {
+      "project": "Evaluate a specified function or constant to construct a value, key, source description or metadata.",
+      "emit": "Deliver a next/error/complete notification to a named destination; empty output is absence of emit, not an emitted undefined.",
+      "connect": "Open a named source/inner/control/consumer connection under a declared owner.",
+      "disconnect": "Close a named connection and request teardown; underlying external work stops only if cancellable.",
+      "reset": "Clear or reinitialize named state, counters, or connector; distinguish resetting from disconnecting.",
+      "observe": "Perform a designated inspection/cleanup effect at a named event and phase.",
+      "route": "Choose destination(s) or send to all attached destinations; may establish a keyed group.",
+      "schedule": "Delegate execution of an identified action to a scheduler; specify clock, due time, ordering and teardown ownership."
+    },
+    "representation": {
+      "encode": "Reify a protocol notification as an ordinary value.",
+      "decode": "Interpret a notification-shaped value as a protocol notification.",
+      "clock": "Read time from a declared clock/time provider; distinguish absolute readings from elapsed differences."
+    }
+  },
+  "rules": [
+    {
+      "original": "boundary.completion",
+      "terms": [
+        "event.complete",
+        "action.emit"
+      ],
+      "recipe": "On source complete, release the configured accumulated/group result, then terminate as prescribed."
+    },
+    {
+      "original": "boundary.count",
+      "terms": [
+        "event.next",
+        "control.count",
+        "action.reset"
+      ],
+      "recipe": "Update the count in the relevant group; open/close/reset at configured count positions. Buffer/window delivery follows topology."
+    },
+    {
+      "original": "boundary.key",
+      "terms": [
+        "event.next",
+        "action.project",
+        "memory.all",
+        "action.route"
+      ],
+      "recipe": "Project a key, look up/create its group in a keyed registry, then route the value; group lifetime remains explicit."
+    },
+    {
+      "original": "boundary.signal",
+      "terms": [
+        "control.signal",
+        "event.next",
+        "action.reset"
+      ],
+      "recipe": "On closing-control next, end the active group and establish the next one; buffer/window topology determines delivery."
+    },
+    {
+      "original": "boundary.time",
+      "terms": [
+        "control.time",
+        "action.schedule",
+        "action.reset"
+      ],
+      "recipe": "Use scheduled time boundaries for opening/closing/reset; source completion and optional size limit remain separate."
+    },
+    {
+      "original": "boundary.toggle",
+      "terms": [
+        "control.signal",
+        "event.next",
+        "action.connect",
+        "action.project",
+        "memory.all",
+        "action.disconnect"
+      ],
+      "recipe": "Opening next creates group and its closing connection; track active groups, close only the selected group on its prescribed event."
+    },
+    {
+      "original": "boundary.when",
+      "terms": [
+        "action.project",
+        "action.connect",
+        "control.signal",
+        "event.next",
+        "action.disconnect",
+        "action.reset"
+      ],
+      "recipe": "Create a fresh control description at the required point, connect, react to its next, close/reset or replace; completion/error handling depends on recipe."
+    },
+    {
+      "original": "concurrency.concat",
+      "terms": [
+        "admission.concat",
+        "memory.fifo",
+        "action.connect",
+        "event.complete"
+      ],
+      "recipe": "Queue incoming work and connect serially after the active work completes; keep projection admission timing explicit."
+    },
+    {
+      "original": "concurrency.exhaust",
+      "terms": [
+        "admission.exhaust",
+        "action.connect",
+        "event.complete"
+      ],
+      "recipe": "Connect only if idle; ignore new work while busy; free admission on completion; errors terminate as specified."
+    },
+    {
+      "original": "concurrency.merge",
+      "terms": [
+        "admission.merge",
+        "memory.fifo",
+        "control.count",
+        "action.connect",
+        "event.complete"
+      ],
+      "recipe": "Admit overlap, queue when at capacity; connect queued work as slots free; drain before outer completion."
+    },
+    {
+      "original": "concurrency.switch",
+      "terms": [
+        "admission.switch",
+        "action.disconnect",
+        "action.connect"
+      ],
+      "recipe": "On new work, close previous inner before opening latest; terminal rules depend on outer/inner roles."
+    },
+    {
+      "original": "coordination.collectInputs",
+      "terms": [
+        "memory.all",
+        "event.next",
+        "event.complete",
+        "action.connect"
+      ],
+      "recipe": "Collect inner descriptions until outer completes, then connect them using the chosen coordination policy."
+    },
+    {
+      "original": "coordination.concat",
+      "terms": [
+        "admission.concat",
+        "memory.fifo",
+        "action.connect",
+        "event.complete"
+      ],
+      "recipe": "Connect to known inputs serially; the fixed input list exists before execution, unlike higher-order arrivals."
+    },
+    {
+      "original": "coordination.latest",
+      "terms": [
+        "memory.latest",
+        "event.next",
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Remember latest per input; once all initialized, any input next emits the selected tuple/result."
+    },
+    {
+      "original": "coordination.merge",
+      "terms": [
+        "admission.merge",
+        "action.connect",
+        "action.emit"
+      ],
+      "recipe": "Connect fixed inputs according to concurrency and forward their values; no outer stream of descriptions."
+    },
+    {
+      "original": "coordination.primaryLatest",
+      "terms": [
+        "memory.latest",
+        "event.next",
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Remember auxiliary latest values; emit only on primary next once auxiliaries initialized."
+    },
+    {
+      "original": "coordination.race",
+      "terms": [
+        "admission.exhaust",
+        "event.next",
+        "action.disconnect",
+        "action.emit"
+      ],
+      "recipe": "Initially connect competitors; first next establishes winner, cancel others and forward winner; an earlier terminal can end race. Exhaust here means rejecting losing candidates after election, not implementing race via exhaustAll."
+    },
+    {
+      "original": "coordination.zip",
+      "terms": [
+        "memory.fifo",
+        "event.next",
+        "control.count",
+        "action.emit"
+      ],
+      "recipe": "Queue per input, release one tuple when all queues nonempty, complete when no further tuple is possible."
+    },
+    {
+      "original": "lifetime.complete",
+      "terms": [
+        "event.complete"
+      ],
+      "recipe": "Use successful completion of the designated connection as trigger."
+    },
+    {
+      "original": "lifetime.count",
+      "terms": [
+        "control.count"
+      ],
+      "recipe": "Compare named counter or index with configured limit."
+    },
+    {
+      "original": "lifetime.empty",
+      "terms": [
+        "control.count",
+        "control.predicate"
+      ],
+      "recipe": "Test no source or matching values at the specified decision point; distinguish from emitted undefined."
+    },
+    {
+      "original": "lifetime.error",
+      "terms": [
+        "event.error"
+      ],
+      "recipe": "Use failure of designated connection as trigger."
+    },
+    {
+      "original": "lifetime.exactlyOne",
+      "terms": [
+        "control.count",
+        "control.predicate"
+      ],
+      "recipe": "Require exactly one applicable value; second match can fail early; final validation on completion."
+    },
+    {
+      "original": "lifetime.head",
+      "terms": [
+        "control.count"
+      ],
+      "recipe": "Measure/select positions from the beginning; no completion buffer needed for ordinary prefix selection."
+    },
+    {
+      "original": "lifetime.predicate",
+      "terms": [
+        "control.predicate"
+      ],
+      "recipe": "Evaluate configured guard at declared phase/index."
+    },
+    {
+      "original": "lifetime.reconnect",
+      "terms": [
+        "action.disconnect",
+        "action.connect"
+      ],
+      "recipe": "End old execution and establish a new connection to the same description if permitted; not a restart of a terminal Subject."
+    },
+    {
+      "original": "lifetime.shortCircuit",
+      "terms": [
+        "control.predicate",
+        "action.emit",
+        "action.disconnect"
+      ],
+      "recipe": "When result becomes determined, emit prescribed result/terminal and close owned upstream connection."
+    },
+    {
+      "original": "lifetime.signal",
+      "terms": [
+        "control.signal",
+        "event.next"
+      ],
+      "recipe": "Use next of designated control as trigger; preserve role and terminal policy."
+    },
+    {
+      "original": "lifetime.skip",
+      "terms": [
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Suppress while selected guard is true; emit only on the permitted branch, without implied early termination."
+    },
+    {
+      "original": "lifetime.tail",
+      "terms": [
+        "memory.fifo",
+        "control.count",
+        "event.complete"
+      ],
+      "recipe": "Retain tail-relative items with configured capacity; successful completion determines the final tail; earlier forwarding may occur for skipLast."
+    },
+    {
+      "original": "lifetime.take",
+      "terms": [
+        "control.predicate",
+        "action.emit",
+        "action.disconnect"
+      ],
+      "recipe": "Emit selected values and, when terminating guard is reached, close upstream; tail variants can instead release on completion."
+    },
+    {
+      "original": "observation.complete",
+      "terms": [
+        "event.complete",
+        "action.observe"
+      ],
+      "recipe": "Run configured observation on successful completion, in the defined phase."
+    },
+    {
+      "original": "observation.error",
+      "terms": [
+        "event.error",
+        "action.observe"
+      ],
+      "recipe": "Run configured observation on error, in the defined phase."
+    },
+    {
+      "original": "observation.finalize",
+      "terms": [
+        "event.finalize",
+        "action.observe"
+      ],
+      "recipe": "Run cleanup/inspection at teardown for all termination reasons."
+    },
+    {
+      "original": "observation.next",
+      "terms": [
+        "event.next",
+        "action.observe"
+      ],
+      "recipe": "Run inspection on next before forwarding if the hook succeeds."
+    },
+    {
+      "original": "observation.subscribe",
+      "terms": [
+        "event.subscribe",
+        "action.observe"
+      ],
+      "recipe": "Observe connection opening before upstream connection as specified."
+    },
+    {
+      "original": "observation.unsubscribe",
+      "terms": [
+        "event.unsubscribe",
+        "action.observe"
+      ],
+      "recipe": "Observe early unsubscribe; normal complete/error are not this tap hook."
+    },
+    {
+      "original": "protocol.decode",
+      "terms": [
+        "representation.decode",
+        "action.emit"
+      ],
+      "recipe": "Interpret notification value, emit actual signal; terminal decoded signal closes destination."
+    },
+    {
+      "original": "protocol.encode",
+      "terms": [
+        "representation.encode",
+        "action.emit",
+        "event.next",
+        "event.error",
+        "event.complete"
+      ],
+      "recipe": "Encode each source notification as next value; terminal encoded value followed by successful completion."
+    },
+    {
+      "original": "recovery.fail",
+      "terms": [
+        "event.error",
+        "action.emit"
+      ],
+      "recipe": "Emit error with configured error value/factory on contract violation; terminal, not a data value."
+    },
+    {
+      "original": "recovery.replace",
+      "terms": [
+        "event.error",
+        "action.project",
+        "action.disconnect",
+        "action.connect"
+      ],
+      "recipe": "Select replacement description on failure/deadline, close old execution and connect replacement; may rethrow."
+    },
+    {
+      "original": "recovery.resume",
+      "terms": [
+        "event.error",
+        "event.complete",
+        "admission.concat",
+        "action.connect"
+      ],
+      "recipe": "On error or completion, advance to next configured source and suppress prior failure."
+    },
+    {
+      "original": "scheduling.connection",
+      "terms": [
+        "action.schedule",
+        "action.connect"
+      ],
+      "recipe": "Schedule upstream subscription; cancellation before due time prevents connection."
+    },
+    {
+      "original": "scheduling.notification",
+      "terms": [
+        "action.schedule",
+        "action.emit"
+      ],
+      "recipe": "Schedule next/error/complete forwarding; cancel pending deliveries on teardown; preserve scheduler ordering."
+    },
+    {
+      "original": "sharing.broadcast",
+      "terms": [
+        "action.route",
+        "event.next",
+        "event.error",
+        "event.complete"
+      ],
+      "recipe": "Route upstream notifications to attached consumers of one execution; define connector and terminal behavior."
+    },
+    {
+      "original": "sharing.current",
+      "terms": [
+        "memory.latest",
+        "event.subscribe",
+        "action.emit"
+      ],
+      "recipe": "On eligible subscription, emit current/initial value; BehaviorSubject terminal behavior is distinct from ReplaySubject."
+    },
+    {
+      "original": "sharing.last",
+      "terms": [
+        "memory.latest",
+        "event.complete",
+        "action.emit"
+      ],
+      "recipe": "Retain latest value, release only on successful completion; AsyncSubject terminal/cache semantics remain explicit."
+    },
+    {
+      "original": "sharing.manual",
+      "terms": [
+        "control.signal",
+        "action.connect",
+        "action.disconnect"
+      ],
+      "recipe": "Open connection on explicit external connect command; close via returned connection handle. Signal here denotes a control input, not necessarily an Observable notifier."
+    },
+    {
+      "original": "sharing.refCount",
+      "terms": [
+        "event.subscribe",
+        "event.finalize",
+        "control.count",
+        "action.connect",
+        "action.disconnect"
+      ],
+      "recipe": "Track consumer connections; establish upstream at first consumer; eligible last-consumer departure may disconnect/reset."
+    },
+    {
+      "original": "sharing.replay",
+      "terms": [
+        "memory.all",
+        "control.count",
+        "control.time",
+        "event.subscribe",
+        "action.emit"
+      ],
+      "recipe": "Retain bounded ordered history by size/age and deliver to eligible late subscribers; then live delivery and terminal policy."
+    },
+    {
+      "original": "sharing.reset",
+      "terms": [
+        "event.error",
+        "event.complete",
+        "event.finalize",
+        "control.count",
+        "control.signal",
+        "action.reset",
+        "action.disconnect"
+      ],
+      "recipe": "Select connector reset condition; optional notifier delays reset; upstream disconnect depends on reason/configuration."
+    },
+    {
+      "original": "sharing.scoped",
+      "terms": [
+        "event.subscribe",
+        "action.project",
+        "action.connect",
+        "action.disconnect"
+      ],
+      "recipe": "Create selector-scoped shared connection, connect result before upstream; owner teardown closes scope."
+    },
+    {
+      "original": "timing.audit",
+      "terms": [
+        "event.next",
+        "memory.latest",
+        "admission.exhaust",
+        "action.connect",
+        "control.signal",
+        "action.emit",
+        "action.disconnect",
+        "action.reset"
+      ],
+      "recipe": "Remember every source value, open duration only if idle, release pending latest on duration next, clear; source completion can wait for active duration."
+    },
+    {
+      "original": "timing.clock",
+      "terms": [
+        "representation.clock",
+        "action.project"
+      ],
+      "recipe": "Read clock and attach timestamp through projection."
+    },
+    {
+      "original": "timing.deadline",
+      "terms": [
+        "control.time",
+        "action.schedule",
+        "admission.switch",
+        "action.disconnect",
+        "event.error",
+        "action.emit"
+      ],
+      "recipe": "Install first/each deadline; reset relevant deadline on next; expiry cancels source and errors or connects fallback under recovery policy."
+    },
+    {
+      "original": "timing.debounce",
+      "terms": [
+        "event.next",
+        "memory.latest",
+        "admission.switch",
+        "action.connect",
+        "control.signal",
+        "action.disconnect",
+        "action.emit",
+        "action.reset",
+        "event.complete"
+      ],
+      "recipe": "Replace duration per next; release pending latest on current duration next; flush pending on source completion."
+    },
+    {
+      "original": "timing.delay",
+      "terms": [
+        "event.next",
+        "admission.merge",
+        "action.connect",
+        "control.signal",
+        "action.emit",
+        "action.disconnect"
+      ],
+      "recipe": "Open a duration per value; emit that value on duration next; duration completion alone does not release in delayWhen v7."
+    },
+    {
+      "original": "timing.elapsed",
+      "terms": [
+        "representation.clock",
+        "memory.latest",
+        "action.project"
+      ],
+      "recipe": "Read clock, subtract previous reading (initialized at subscription), update reading and attach interval."
+    },
+    {
+      "original": "timing.sample",
+      "terms": [
+        "event.next",
+        "memory.latest",
+        "control.signal",
+        "action.emit",
+        "action.reset"
+      ],
+      "recipe": "Source next remembers; sampling-control next releases latest unsampled value and clears pending flag."
+    },
+    {
+      "original": "timing.throttle",
+      "terms": [
+        "event.next",
+        "memory.latest",
+        "admission.exhaust",
+        "action.connect",
+        "control.signal",
+        "action.emit",
+        "action.reset"
+      ],
+      "recipe": "Gate admission while duration active; leading/trailing configure release; trailing can start a new duration; preserve completion rules."
+    },
+    {
+      "original": "value.accumulate",
+      "terms": [
+        "memory.fold",
+        "event.next",
+        "action.project"
+      ],
+      "recipe": "Update state from current state/input via reducer; define seed and whether output occurs per update or on completion."
+    },
+    {
+      "original": "value.aggregate",
+      "terms": [
+        "memory.fold",
+        "event.complete",
+        "action.emit"
+      ],
+      "recipe": "Reduce to a summary; release at completion; reducer, seed and empty policy determine result."
+    },
+    {
+      "original": "value.annotate",
+      "terms": [
+        "action.project"
+      ],
+      "recipe": "Project value into metadata-bearing result; clock or other context supplied by other choices."
+    },
+    {
+      "original": "value.compare",
+      "terms": [
+        "control.predicate",
+        "action.project"
+      ],
+      "recipe": "Use specified comparator and comparison roles; equality or ordering, not automatically the same predicate."
+    },
+    {
+      "original": "value.deduplicate",
+      "terms": [
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Forward only nonduplicate keys; history policy determines comparison scope, update and reset."
+    },
+    {
+      "original": "value.historyAll",
+      "terms": [
+        "memory.all",
+        "action.reset"
+      ],
+      "recipe": "Retain seen-key set; optional flush resets it."
+    },
+    {
+      "original": "value.historyLast",
+      "terms": [
+        "memory.latest"
+      ],
+      "recipe": "Retain last relevant value or key; update on the configured event (e.g. last emitted vs last received)."
+    },
+    {
+      "original": "value.project",
+      "terms": [
+        "action.project"
+      ],
+      "recipe": "Evaluate function or constant with configured arguments and evaluation phase."
+    },
+    {
+      "original": "value.quantify",
+      "terms": [
+        "memory.fold",
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Evaluate logical property via state and guard; short-circuit or completion decides when to emit."
+    },
+    {
+      "original": "value.select",
+      "terms": [
+        "control.predicate",
+        "action.emit"
+      ],
+      "recipe": "Emit matching value or selected result; position/property variants need their specific projection and guard."
+    },
+    {
+      "original": "value.supplement",
+      "terms": [
+        "action.emit"
+      ],
+      "recipe": "Emit configured extra value(s) at the specified phase; prepend/append/default differ in trigger."
+    },
+    {
+      "original": "value.suppress",
+      "terms": [
+        "event.next",
+        "event.error",
+        "event.complete",
+        "action.emit"
+      ],
+      "recipe": "Do not emit next; forward error/complete unchanged."
+    }
+  ],
+  "profiles": [
+    {
+      "name": "audit",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "timing.audit",
+        "boundary.when"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.reset",
+        "admission.exhaust",
+        "control.signal",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.audit",
+        "boundary.when"
+      ],
+      "discriminatingDetail": "Start duration on a value; release latest on duration next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "auditTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.audit",
+        "boundary.time"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.reset",
+        "action.schedule",
+        "admission.exhaust",
+        "control.signal",
+        "control.time",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.audit",
+        "boundary.time"
+      ],
+      "discriminatingDetail": "Audit using a scheduled duration.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "buffer",
+      "topologies": [
+        "Buffering",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "boundary.signal"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.signal"
+      ],
+      "discriminatingDetail": "Emit and replace array on closing signal; flush on source completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferCount",
+      "topologies": [
+        "Buffering"
+      ],
+      "originalPolicies": [
+        "boundary.count"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "control.count",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.count"
+      ],
+      "discriminatingDetail": "Open/close arrays by count; optional start interval.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferTime",
+      "topologies": [
+        "Buffering"
+      ],
+      "originalPolicies": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "action.schedule",
+        "control.count",
+        "control.time",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "discriminatingDetail": "Time boundaries; optional creation interval, max size and scheduler.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferToggle",
+      "topologies": [
+        "Buffering",
+        "Dynamic Expansion",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "boundary.toggle"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "control.signal",
+        "event.next",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "boundary.toggle"
+      ],
+      "discriminatingDetail": "Open on signal; close each buffer using its closing selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferWhen",
+      "topologies": [
+        "Buffering",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "boundary.when"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "action.reset",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.when"
+      ],
+      "discriminatingDetail": "Close/reopen arrays via successive closing selectors.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "catchError",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "lifetime.error",
+        "recovery.replace"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "lifetime.error",
+        "recovery.replace"
+      ],
+      "discriminatingDetail": "On error select replacement or rethrow; can return caught source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "control.predicate",
+        "event.complete",
+        "event.next",
+        "memory.all",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "discriminatingDetail": "Alias of combineLatestAll.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatest",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.latest"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "coordination.latest"
+      ],
+      "discriminatingDetail": "Legacy pipeable latest combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatestAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "control.predicate",
+        "event.complete",
+        "event.next",
+        "memory.all",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "discriminatingDetail": "Collect inners until outer completes; then combine latest values.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatestWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.latest"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "coordination.latest"
+      ],
+      "discriminatingDetail": "Emit latest tuple when any input emits, once all have emitted.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concat",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.concat"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat"
+      ],
+      "discriminatingDetail": "Legacy pipeable sequential combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.concat"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.concat"
+      ],
+      "discriminatingDetail": "Queue inner descriptions and connect one at a time.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.concat"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.concat"
+      ],
+      "discriminatingDetail": "Queue outer values; project when capacity available; connect serially.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.concat",
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.project",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.concat",
+        "value.project"
+      ],
+      "discriminatingDetail": "Constant-inner concatMap variant.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.concat"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat"
+      ],
+      "discriminatingDetail": "Connect to fixed inputs sequentially after successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "connect",
+      "topologies": [
+        "Distribution",
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.scoped"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "action.route",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "event.subscribe"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.scoped"
+      ],
+      "discriminatingDetail": "Subscribe selector result before connecting one shared source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "count",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "discriminatingDetail": "Emit count of values or predicate matches on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "debounce",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "timing.debounce",
+        "boundary.when"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.reset",
+        "admission.switch",
+        "control.signal",
+        "event.complete",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.debounce",
+        "boundary.when"
+      ],
+      "discriminatingDetail": "Replace duration per value; emit latest on duration next; flush on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "debounceTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.debounce",
+        "boundary.time"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.reset",
+        "action.schedule",
+        "admission.switch",
+        "control.signal",
+        "control.time",
+        "event.complete",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.debounce",
+        "boundary.time"
+      ],
+      "discriminatingDetail": "Quiet-period debounce; flush on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "defaultIfEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "value.supplement"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete"
+      ],
+      "recipeRefs": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "value.supplement"
+      ],
+      "discriminatingDetail": "Emit default if source completes without next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "delay",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "timing.delay",
+        "boundary.time",
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.reset",
+        "action.schedule",
+        "admission.merge",
+        "control.count",
+        "control.signal",
+        "control.time",
+        "event.complete",
+        "event.next",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "timing.delay",
+        "boundary.time",
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Delay values by time/date using scheduler; source error not delayed by delay itself.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "delayWhen",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "timing.delay",
+        "boundary.when",
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.reset",
+        "admission.merge",
+        "control.count",
+        "control.signal",
+        "event.complete",
+        "event.next",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "timing.delay",
+        "boundary.when",
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Release value on duration next, not duration completion alone in v7; optional subscription delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "dematerialize",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "protocol.decode"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "representation.decode"
+      ],
+      "recipeRefs": [
+        "protocol.decode"
+      ],
+      "discriminatingDetail": "Interpret notification values as next/error/complete signals.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinct",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.deduplicate",
+        "value.historyAll",
+        "boundary.signal"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "action.reset",
+        "control.predicate",
+        "control.signal",
+        "event.next",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "value.deduplicate",
+        "value.historyAll",
+        "boundary.signal"
+      ],
+      "discriminatingDetail": "Track seen keys; optional flush signal clears history.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinctUntilChanged",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "discriminatingDetail": "Compare key against last emitted key; comparator and selector optional.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinctUntilKeyChanged",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "discriminatingDetail": "Adjacent deduplication using property and optional comparator.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "elementAt",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.take",
+        "lifetime.shortCircuit",
+        "recovery.fail"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.take",
+        "lifetime.shortCircuit",
+        "recovery.fail"
+      ],
+      "discriminatingDetail": "Emit indexed value; complete early; optional default or error.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "endWith",
+      "topologies": [
+        "Combination",
+        "Production"
+      ],
+      "originalPolicies": [
+        "coordination.concat",
+        "value.supplement",
+        "lifetime.complete"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat",
+        "value.supplement",
+        "lifetime.complete"
+      ],
+      "discriminatingDetail": "Append configured values on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "every",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.quantify",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.predicate",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.quantify",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "discriminatingDetail": "False on first predicate failure; true on successful completion otherwise.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaust",
+      "topologies": [
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.exhaust"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.exhaust",
+        "event.complete"
+      ],
+      "recipeRefs": [
+        "concurrency.exhaust"
+      ],
+      "discriminatingDetail": "Alias of exhaustAll.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaustAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.exhaust"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.exhaust",
+        "event.complete"
+      ],
+      "recipeRefs": [
+        "concurrency.exhaust"
+      ],
+      "discriminatingDetail": "Ignore inner descriptions while an inner is active.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaustMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.exhaust"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.exhaust",
+        "event.complete"
+      ],
+      "recipeRefs": [
+        "concurrency.exhaust"
+      ],
+      "discriminatingDetail": "Ignore outer values while busy; do not invoke their projections.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "expand",
+      "topologies": [
+        "Feedback",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.project",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "discriminatingDetail": "Recursively project and forward source/inner values; concurrency bound optional.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "filter",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "value.select"
+      ],
+      "discriminatingDetail": "Forward predicate matches; index available.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "finalize",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "observation.finalize"
+      ],
+      "normalizedTerms": [
+        "action.observe",
+        "event.finalize"
+      ],
+      "recipeRefs": [
+        "observation.finalize"
+      ],
+      "discriminatingDetail": "Run cleanup on completion, error or unsubscription.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "find",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "discriminatingDetail": "Emit first match or undefined if none.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "findIndex",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "discriminatingDetail": "Emit first matching index or -1 if none.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "first",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select",
+        "lifetime.head",
+        "lifetime.shortCircuit",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "value.select",
+        "lifetime.head",
+        "lifetime.shortCircuit",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "discriminatingDetail": "First value/match; default or EmptyError if absent.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "flatMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Alias of mergeMap, not a generic policy-taking flatMap.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "groupBy",
+      "topologies": [
+        "Windowing",
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "boundary.key",
+        "value.project",
+        "sharing.broadcast"
+      ],
+      "normalizedTerms": [
+        "action.project",
+        "action.route",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "boundary.key",
+        "value.project",
+        "sharing.broadcast"
+      ],
+      "discriminatingDetail": "Emit keyed groups; configurable element/duration/connector; groups multicast.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "ignoreElements",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.suppress"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete",
+        "event.error",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "value.suppress"
+      ],
+      "discriminatingDetail": "Suppress next; forward terminal signals.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "isEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.quantify",
+        "lifetime.empty",
+        "lifetime.shortCircuit"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.quantify",
+        "lifetime.empty",
+        "lifetime.shortCircuit"
+      ],
+      "discriminatingDetail": "False on first next; true on empty completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "last",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select",
+        "lifetime.tail",
+        "lifetime.complete",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "event.error",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "value.select",
+        "lifetime.tail",
+        "lifetime.complete",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "discriminatingDetail": "Last value/match on completion; default or EmptyError.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "map",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.project"
+      ],
+      "recipeRefs": [
+        "value.project"
+      ],
+      "discriminatingDetail": "Project each value and index; Observable-valued projection describes inner streams.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mapTo",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.project"
+      ],
+      "recipeRefs": [
+        "value.project"
+      ],
+      "discriminatingDetail": "Constant projection.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "materialize",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "protocol.encode"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "representation.encode"
+      ],
+      "recipeRefs": [
+        "protocol.encode"
+      ],
+      "discriminatingDetail": "Reify next/error/complete; terminal notification value followed by completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "max",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "discriminatingDetail": "Maximum via comparator; empty completes without value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "merge",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "admission.merge"
+      ],
+      "recipeRefs": [
+        "coordination.merge"
+      ],
+      "discriminatingDetail": "Legacy pipeable concurrent combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Connect concurrently to inners; queue when at limit.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Project and connect; queue outer values at capacity.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.project",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "discriminatingDetail": "Constant-inner mergeMap with optional concurrency.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeScan",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "value.accumulate",
+        "concurrency.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.project",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "event.next",
+        "memory.fifo",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.accumulate",
+        "concurrency.merge"
+      ],
+      "discriminatingDetail": "Project using state/input; inner outputs update state; optional concurrency.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.merge"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "admission.merge"
+      ],
+      "recipeRefs": [
+        "coordination.merge"
+      ],
+      "discriminatingDetail": "Forward concurrent fixed-source values as they arrive.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "min",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "discriminatingDetail": "Minimum via comparator; empty completes without value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "multicast",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "action.route",
+        "control.signal",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "event.subscribe"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "discriminatingDetail": "Subject or factory; connectable or selector-scoped overload.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "observeOn",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "scheduling.notification"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "action.schedule"
+      ],
+      "recipeRefs": [
+        "scheduling.notification"
+      ],
+      "discriminatingDetail": "Schedule next/error/complete delivery with optional delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "onErrorResumeNext",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "event.error",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "discriminatingDetail": "Legacy pipeable alias of onErrorResumeNextWith; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "onErrorResumeNextWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "event.error",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "discriminatingDetail": "Continue to next source on completion or error; suppress prior errors.",
+      "imports": [
+        "rxjs"
+      ]
+    },
+    {
+      "name": "pairwise",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.accumulate",
+        "value.historyLast"
+      ],
+      "normalizedTerms": [
+        "action.project",
+        "event.next",
+        "memory.fold",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "value.accumulate",
+        "value.historyLast"
+      ],
+      "discriminatingDetail": "Emit previous/current pair starting at second value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "partition",
+      "topologies": [
+        "Distribution",
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "value.select"
+      ],
+      "discriminatingDetail": "Return complementary filtered Observables; cold upstream may execute independently.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "pluck",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.project"
+      ],
+      "recipeRefs": [
+        "value.project"
+      ],
+      "discriminatingDetail": "Nested property projection; legacy map specialization.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publish",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "action.route",
+        "control.signal",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "event.subscribe"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "discriminatingDetail": "Subject-based connectable or selector-scoped sharing.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishBehavior",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.current",
+        "sharing.manual"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.route",
+        "control.signal",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "event.subscribe",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.current",
+        "sharing.manual"
+      ],
+      "discriminatingDetail": "Connectable with initial/current BehaviorSubject value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishLast",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.last",
+        "sharing.manual"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.route",
+        "control.signal",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.last",
+        "sharing.manual"
+      ],
+      "discriminatingDetail": "AsyncSubject-based connectable; final value on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishReplay",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.route",
+        "control.count",
+        "control.signal",
+        "control.time",
+        "event.complete",
+        "event.error",
+        "event.next",
+        "event.subscribe",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "discriminatingDetail": "ReplaySubject-based sharing; history bounds and optional selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "race",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.race"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "admission.exhaust",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "coordination.race"
+      ],
+      "discriminatingDetail": "Legacy pipeable race; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "raceWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.race"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "admission.exhaust",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "coordination.race"
+      ],
+      "discriminatingDetail": "First next wins; cancel others; early terminal signal can terminate race.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "reduce",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.accumulate",
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "action.project",
+        "event.complete",
+        "event.next",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.accumulate",
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "discriminatingDetail": "Fold; emit final state on completion; seed governs empty behavior.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "refCount",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.refCount"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "control.count",
+        "event.finalize",
+        "event.subscribe"
+      ],
+      "recipeRefs": [
+        "sharing.refCount"
+      ],
+      "discriminatingDetail": "Connect at first consumer; disconnect when last leaves.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "repeat",
+      "topologies": [
+        "Feedback",
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "admission.merge",
+        "control.count",
+        "control.signal",
+        "event.complete",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "discriminatingDetail": "Reconnect on completion; configurable count and delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "repeatWhen",
+      "topologies": [
+        "Feedback",
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "control.signal",
+        "event.complete",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "discriminatingDetail": "Completion feeds notifier; reconnect on notifier next; terminal signals govern lifetime.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "retry",
+      "topologies": [
+        "Feedback",
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "admission.merge",
+        "control.count",
+        "control.signal",
+        "event.error",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "discriminatingDetail": "Reconnect on error; retry count, delay and resetOnSuccess configurable.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "retryWhen",
+      "topologies": [
+        "Feedback",
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "control.signal",
+        "event.error",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "discriminatingDetail": "Error feeds notifier; reconnect on notifier next; notifier terminals govern lifetime.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sample",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "timing.sample",
+        "boundary.signal"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "action.reset",
+        "control.signal",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.sample",
+        "boundary.signal"
+      ],
+      "discriminatingDetail": "Emit latest unsampled source value on notifier next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sampleTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.sample",
+        "boundary.time"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "action.reset",
+        "action.schedule",
+        "control.signal",
+        "control.time",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.sample",
+        "boundary.time"
+      ],
+      "discriminatingDetail": "Sample on periodic scheduler ticks.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "scan",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.accumulate"
+      ],
+      "normalizedTerms": [
+        "action.project",
+        "event.next",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.accumulate"
+      ],
+      "discriminatingDetail": "Emit evolving state after processing inputs; optional seed.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sequenceEqual",
+      "topologies": [
+        "Combination",
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "coordination.zip",
+        "value.compare",
+        "lifetime.shortCircuit",
+        "lifetime.complete"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "event.next",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.zip",
+        "value.compare",
+        "lifetime.shortCircuit",
+        "lifetime.complete"
+      ],
+      "discriminatingDetail": "Compare by position; false on mismatch or differing length, true if equal.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "share",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.reset",
+        "action.route",
+        "control.count",
+        "control.signal",
+        "event.complete",
+        "event.error",
+        "event.finalize",
+        "event.next",
+        "event.subscribe"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "discriminatingDetail": "Share via connector; configurable reset on error/complete/refCount zero.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "shareReplay",
+      "topologies": [
+        "Distribution"
+      ],
+      "originalPolicies": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.reset",
+        "action.route",
+        "control.count",
+        "control.signal",
+        "control.time",
+        "event.complete",
+        "event.error",
+        "event.finalize",
+        "event.next",
+        "event.subscribe",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "discriminatingDetail": "Retain history; optional refCount; reset on error but not successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "single",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "value.select",
+        "lifetime.exactlyOne",
+        "lifetime.predicate",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "value.select",
+        "lifetime.exactlyOne",
+        "lifetime.predicate",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "discriminatingDetail": "Require exactly one matching value; error on empty/no match/multiple.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skip",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.skip",
+        "lifetime.head",
+        "lifetime.count"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "lifetime.skip",
+        "lifetime.head",
+        "lifetime.count"
+      ],
+      "discriminatingDetail": "Suppress first N.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipLast",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.skip",
+        "lifetime.tail",
+        "lifetime.count"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "lifetime.skip",
+        "lifetime.tail",
+        "lifetime.count"
+      ],
+      "discriminatingDetail": "Hold N pending values and emit earlier ones; discard final N.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipUntil",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "lifetime.skip",
+        "lifetime.signal"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.skip",
+        "lifetime.signal"
+      ],
+      "discriminatingDetail": "Suppress until notifier next; completion alone does not open gate.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipWhile",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.skip",
+        "lifetime.predicate"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "lifetime.skip",
+        "lifetime.predicate"
+      ],
+      "discriminatingDetail": "Suppress while predicate true; forward all after first false.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "startWith",
+      "topologies": [
+        "Combination",
+        "Production"
+      ],
+      "originalPolicies": [
+        "coordination.concat",
+        "value.supplement"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.concat",
+        "value.supplement"
+      ],
+      "discriminatingDetail": "Emit configured values before connecting to source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "subscribeOn",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "scheduling.connection"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.schedule"
+      ],
+      "recipeRefs": [
+        "scheduling.connection"
+      ],
+      "discriminatingDetail": "Schedule source connection, optionally delayed.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.switch"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "admission.switch"
+      ],
+      "recipeRefs": [
+        "concurrency.switch"
+      ],
+      "discriminatingDetail": "Unsubscribe prior inner and connect latest.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.switch"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "admission.switch"
+      ],
+      "recipeRefs": [
+        "concurrency.switch"
+      ],
+      "discriminatingDetail": "Cancel previous inner, then project/connect latest outer value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "concurrency.switch",
+        "value.project"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "admission.switch"
+      ],
+      "recipeRefs": [
+        "concurrency.switch",
+        "value.project"
+      ],
+      "discriminatingDetail": "Constant-inner switchMap variant.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchScan",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "value.accumulate",
+        "concurrency.switch"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "admission.switch",
+        "event.next",
+        "memory.fold"
+      ],
+      "recipeRefs": [
+        "value.accumulate",
+        "concurrency.switch"
+      ],
+      "discriminatingDetail": "Project using state/input; replace prior inner; outputs update state.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "take",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.take",
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.shortCircuit"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "lifetime.take",
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.shortCircuit"
+      ],
+      "discriminatingDetail": "Forward first N and complete; zero does not connect to source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeLast",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.take",
+        "lifetime.tail",
+        "lifetime.count",
+        "lifetime.complete"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "lifetime.take",
+        "lifetime.tail",
+        "lifetime.count",
+        "lifetime.complete"
+      ],
+      "discriminatingDetail": "Retain last N and release on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeUntil",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "lifetime.take",
+        "lifetime.signal",
+        "lifetime.shortCircuit"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.predicate",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "lifetime.take",
+        "lifetime.signal",
+        "lifetime.shortCircuit"
+      ],
+      "discriminatingDetail": "Complete on notifier next; notifier completion alone does not stop.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeWhile",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.take",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.predicate"
+      ],
+      "recipeRefs": [
+        "lifetime.take",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "discriminatingDetail": "Complete on predicate failure; inclusive option.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "tap",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "observation.next",
+        "observation.error",
+        "observation.complete",
+        "observation.subscribe",
+        "observation.unsubscribe",
+        "observation.finalize"
+      ],
+      "normalizedTerms": [
+        "action.observe",
+        "event.complete",
+        "event.error",
+        "event.finalize",
+        "event.next",
+        "event.subscribe",
+        "event.unsubscribe"
+      ],
+      "recipeRefs": [
+        "observation.next",
+        "observation.error",
+        "observation.complete",
+        "observation.subscribe",
+        "observation.unsubscribe",
+        "observation.finalize"
+      ],
+      "discriminatingDetail": "Optional observation hooks; intended pass-through; callback effects can alter behavior.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throttle",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "timing.throttle",
+        "boundary.when"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.reset",
+        "admission.exhaust",
+        "control.signal",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.throttle",
+        "boundary.when"
+      ],
+      "discriminatingDetail": "Duration selector gates values; leading/trailing options.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throttleTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.throttle",
+        "boundary.time"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "action.reset",
+        "action.schedule",
+        "admission.exhaust",
+        "control.signal",
+        "control.time",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "timing.throttle",
+        "boundary.time"
+      ],
+      "discriminatingDetail": "Scheduled throttling; leading/trailing options.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throwIfEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "control.predicate",
+        "event.complete",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "discriminatingDetail": "Replace empty completion with error from factory.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeInterval",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.elapsed",
+        "value.annotate"
+      ],
+      "normalizedTerms": [
+        "action.project",
+        "memory.latest",
+        "representation.clock"
+      ],
+      "recipeRefs": [
+        "timing.elapsed",
+        "value.annotate"
+      ],
+      "discriminatingDetail": "Attach elapsed time from connection or previous value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeout",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "timing.deadline",
+        "recovery.fail",
+        "recovery.replace"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.schedule",
+        "admission.switch",
+        "control.time",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "timing.deadline",
+        "recovery.fail",
+        "recovery.replace"
+      ],
+      "discriminatingDetail": "First/each deadline; cancel timed-out source, error or select fallback.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeoutWith",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "originalPolicies": [
+        "timing.deadline",
+        "recovery.replace"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.emit",
+        "action.project",
+        "action.schedule",
+        "admission.switch",
+        "control.time",
+        "event.error"
+      ],
+      "recipeRefs": [
+        "timing.deadline",
+        "recovery.replace"
+      ],
+      "discriminatingDetail": "Legacy timeout with configured replacement.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timestamp",
+      "topologies": [
+        "Transformation"
+      ],
+      "originalPolicies": [
+        "timing.clock",
+        "value.annotate"
+      ],
+      "normalizedTerms": [
+        "action.project",
+        "representation.clock"
+      ],
+      "recipeRefs": [
+        "timing.clock",
+        "value.annotate"
+      ],
+      "discriminatingDetail": "Attach clock reading per value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "toArray",
+      "topologies": [
+        "Buffering"
+      ],
+      "originalPolicies": [
+        "boundary.completion"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "event.complete"
+      ],
+      "recipeRefs": [
+        "boundary.completion"
+      ],
+      "discriminatingDetail": "Collect all values, emit array (even empty) on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "window",
+      "topologies": [
+        "Windowing",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "boundary.signal"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.signal"
+      ],
+      "discriminatingDetail": "Open initial window; close/reopen on boundary signal.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowCount",
+      "topologies": [
+        "Windowing"
+      ],
+      "originalPolicies": [
+        "boundary.count"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "control.count",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.count"
+      ],
+      "discriminatingDetail": "Open/close inner streams by count; optional start interval.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowTime",
+      "topologies": [
+        "Windowing"
+      ],
+      "originalPolicies": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "normalizedTerms": [
+        "action.reset",
+        "action.schedule",
+        "control.count",
+        "control.time",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "discriminatingDetail": "Scheduled windows; optional creation interval and maximum size.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowToggle",
+      "topologies": [
+        "Windowing",
+        "Dynamic Expansion",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "boundary.toggle"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "control.signal",
+        "event.next",
+        "memory.all"
+      ],
+      "recipeRefs": [
+        "boundary.toggle"
+      ],
+      "discriminatingDetail": "Open on signal; close each window via selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowWhen",
+      "topologies": [
+        "Windowing",
+        "Dynamic Expansion"
+      ],
+      "originalPolicies": [
+        "boundary.when"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "action.project",
+        "action.reset",
+        "control.signal",
+        "event.next"
+      ],
+      "recipeRefs": [
+        "boundary.when"
+      ],
+      "discriminatingDetail": "Close/reopen windows with fresh closing selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "withLatestFrom",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.primaryLatest"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.predicate",
+        "event.next",
+        "memory.latest"
+      ],
+      "recipeRefs": [
+        "coordination.primaryLatest"
+      ],
+      "discriminatingDetail": "Primary next emits after each auxiliary has emitted.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zip",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.zip"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "event.next",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.zip"
+      ],
+      "discriminatingDetail": "Legacy pipeable zip; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zipAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.collectInputs",
+        "coordination.zip"
+      ],
+      "normalizedTerms": [
+        "action.connect",
+        "action.emit",
+        "control.count",
+        "event.complete",
+        "event.next",
+        "memory.all",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.collectInputs",
+        "coordination.zip"
+      ],
+      "discriminatingDetail": "Collect inners until outer completes, then zip by position.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zipWith",
+      "topologies": [
+        "Combination"
+      ],
+      "originalPolicies": [
+        "coordination.zip"
+      ],
+      "normalizedTerms": [
+        "action.emit",
+        "control.count",
+        "event.next",
+        "memory.fifo"
+      ],
+      "recipeRefs": [
+        "coordination.zip"
+      ],
+      "discriminatingDetail": "Pair fixed inputs by position; finish when no more tuple possible.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    }
+  ],
+  "collisionGroups": [
+    [
+      "combineAll",
+      "combineLatestAll"
+    ],
+    [
+      "combineLatest",
+      "combineLatestWith"
+    ],
+    [
+      "concat",
+      "concatWith"
+    ],
+    [
+      "count",
+      "max",
+      "min"
+    ],
+    [
+      "distinctUntilChanged",
+      "distinctUntilKeyChanged"
+    ],
+    [
+      "exhaust",
+      "exhaustAll"
+    ],
+    [
+      "find",
+      "findIndex"
+    ],
+    [
+      "flatMap",
+      "mergeMap"
+    ],
+    [
+      "map",
+      "mapTo",
+      "pluck"
+    ],
+    [
+      "merge",
+      "mergeWith"
+    ],
+    [
+      "multicast",
+      "publish"
+    ],
+    [
+      "onErrorResumeNext",
+      "onErrorResumeNextWith"
+    ],
+    [
+      "race",
+      "raceWith"
+    ],
+    [
+      "zip",
+      "zipWith"
+    ]
+  ]
+}
