@@ -4,7 +4,7 @@
 
 Created by Hans Schenker with the help of OpenAI ChatGPT (GPT-6.2).
 
-**M01 + M02 + M03 — 4 December 2026 · RxJS 7.8.2**
+**M01 + M02 + M03 + M05 — 4 December 2026 · RxJS 7.8.2**
 
 > Learn the topologies. Understand the policies. Derive the operators.
 
@@ -56,7 +56,7 @@ Six groups: event (6), control (4), memory (4), admission (4), action (8), repre
 | M02 | Normalize and reduce named policy vocabulary | Complete (analytical mapping) |
 | M03 | Specify legal topology-policy combinations and required configuration | Complete (structural grammar) |
 | M04 | Establish derivation/composition rules | Open |
-| M05 | Implement policy-oriented API | Open |
+| M05 | Implement policy-oriented API | Implemented (127 cases; structural validation passed) |
 | M06 | Verify RxJS 7.8.2 behavioral parity | Open |
 
 ## M03 — Topology and Policy Grammar
@@ -71,6 +71,27 @@ The same 10 structural patterns and 29 normalized terms are now bound to a const
 - Run `node verify-grammar.mjs` for coverage and 23 positive/negative shape fixtures.
 
 The grammar is a design specification, not yet an executable RxJS interpreter or behavioral parity claim. Grammar forms are derived constructions, not extra primitive vocabulary names.
+
+## M05 — RxJS Policy Compiler
+
+The grammar is now executable through a class-free adapter compiler targeting RxJS 7.8.2. All 127 cases (111 operator + 16 API boundary) are mapped, preserving all 114 export-name profiles. The compiler validates symbolic recipes and runtime operand shapes and delegates connection, scheduling, cancellation and sharing to RxJS.
+
+```javascript
+import { of } from 'rxjs';
+import { effect, bufferWith } from './src/index.mjs';
+
+of(1, 2, 3).pipe(
+  effect(n => of(n * 10), 'switch'),
+  bufferWith({ kind: 'count', size: 2 })
+).subscribe(console.log);
+```
+
+- [M05 implementation guide](IMPLEMENTATION.md)
+- [Public API](src/index.mjs) and [compiler](src/compiler.mjs)
+- [TypeScript declarations](src/index.d.mts)
+- [Shopping-cart workflow](examples/shopping-cart.mjs)
+
+Run `npm install && npm run check` in Node 22+. Structural compiler dispatch checks passed for every case during authoring; native-RxJS runtime and type tests require dependency installation. M04 algebraic laws and M06 independent behavioral parity are not claimed.
 
 ## Documents
 
