@@ -63,20 +63,42 @@ function renderFlowchart(source, slug) {
     }
     edges.push([m[1],m[3]]);
   }
-  if(!edges.length||labels.size!==edges.length+1||edges.some((e,i)=>i>0&&edges[i-1][1]!==e[0]))return null;
-  const ordered=[edges[0][0],...edges.map(e=>e[1])];
-  if(new Set(ordered).size!==ordered.length)return null;
-  const width=820,height=ordered.length*92+8;
+  if(!edges.length)return null;
+  // Layer a directed acyclic graph by longest path from a root.
+  // This supports both chains and the two-input grammar diagram.
+  const ranks=new Map(), remaining=new Set(labels.keys());
+  while(remaining.size){
+    const ready=[...remaining].filter(k=>edges.filter(e=>e[1]===k).every(e=>ranks.has(e[0])));
+    if(!ready.length)return null; // cycles are outside this subset
+    for(const k of ready){
+      const parents=edges.filter(e=>e[1]===k).map(e=>ranks.get(e[0])+1);
+      ranks.set(k,Math.max(0,...parents));remaining.delete(k);
+    }
+  }
+  const layers=Array.from({length:Math.max(...ranks.values())+1},(_,i)=>[...labels.keys()].filter(k=>ranks.get(k)===i));
+  const width=820,height=layers.length*100+8;
   const id='diagram-'+(++diagramCount), file='diagrams/'+slug+'-'+diagramCount+'.svg';
-  const parts=ordered.map((key,i)=>{
-    const label=labels.get(key), split=label.split(' — '), y=8+i*92;
-    const nodes=split.length===2
-      ? '<text x="410" y="'+(y+25)+'" class="title">'+xml(split[0])+'</text><text x="410" y="'+(y+46)+'" class="sub">'+xml(split[1])+'</text>'
-      : '<text x="410" y="'+(y+36)+'" class="title">'+xml(label)+'</text>';
-    return '<rect x="50" y="'+y+'" width="720" height="62" rx="9" fill="'+(i===ordered.length-1?'#fdf2f8':'#f5f3ff')+'" stroke="'+(i===ordered.length-1?'#be185d':'#7c3aed')+'"/>'+nodes+(i<ordered.length-1?'<path d="M410 '+(y+62)+' v25" stroke="#64748b" stroke-width="1.8" marker-end="url(#'+id+')"/>':'');
+  const geometry=new Map();
+  for(const [i,layer] of layers.entries())for(const [j,k] of layer.entries()){
+    const step=width/layer.length,w=Math.min(step-30,720);
+    geometry.set(k,{x:step*(j+.5),y:8+i*100,w});
+  }
+  const arrows=edges.map(([from,to])=>{
+    const a=geometry.get(from),b=geometry.get(to);
+    return '<path d="M'+a.x+' '+(a.y+62)+' C'+a.x+' '+(a.y+80)+' '+b.x+' '+(b.y-18)+' '+b.x+' '+(b.y-4)+'" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#'+id+')"/>';
   }).join('');
-  write('public/'+file,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+xml(ordered.map(k=>labels.get(k)).join(' → '))+'"><title>'+xml(ordered.map(k=>labels.get(k)).join(' → '))+'</title><style>text{font-family:system-ui,sans-serif;text-anchor:middle;fill:#27213c}.title{font-size:19px;font-weight:600}.sub{font-size:15px;fill:#514766}</style><defs><marker id="'+id+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>'+parts+'</svg>');
-  return {file,alt:ordered.map(k=>labels.get(k)).join(' → ')};
+  const nodes=[...geometry].map(([key,{x,y,w}])=>{
+    const label=labels.get(key), split=label.split(' — ');
+    const terminal=!edges.some(e=>e[0]===key);
+    const fontSize=w<500?15:19;
+    const texts=split.length===2
+      ? '<text x="'+x+'" y="'+(y+25)+'" class="title" style="font-size:'+fontSize+'px">'+xml(split[0])+'</text><text x="'+x+'" y="'+(y+46)+'" class="sub">'+xml(split[1])+'</text>'
+      : '<text x="'+x+'" y="'+(y+36)+'" class="title" style="font-size:'+fontSize+'px">'+xml(label)+'</text>';
+    return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="62" rx="9" fill="'+(terminal?'#fdf2f8':'#f5f3ff')+'" stroke="'+(terminal?'#be185d':'#7c3aed')+'"/>'+texts;
+  }).join('');
+  const alt=edges.map(([from,to])=>labels.get(from)+' → '+labels.get(to)).join('; ');
+  write('public/'+file,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+xml(alt)+'"><title>'+xml(alt)+'</title><style>text{font-family:system-ui,sans-serif;text-anchor:middle;fill:#27213c}.title{font-weight:600}.sub{font-size:15px;fill:#514766}</style><defs><marker id="'+id+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>'+arrows+nodes+'</svg>');
+  return {file,alt};
 }
 
 // Rewrite relative links without modifying the canonical repository documents.

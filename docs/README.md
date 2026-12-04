@@ -21,7 +21,7 @@ npm run docs:preview
 npm run docs:verify
 ```
 
-Output: `docs/.vitepress/dist/`. The verification checks all 128 expected HTML routes, the operator page sections, and static diagram assets. Existing linear Mermaid flowcharts are rendered to accessible SVGs with their original source available; other future Mermaid syntax is displayed as text until a renderer is added.
+Output: `docs/.vitepress/dist/`. The verification checks all 128 expected HTML routes, the operator page sections, and static diagram assets. Existing simple acyclic, top-to-bottom Mermaid flowcharts are rendered to accessible SVGs with their original source available; other future Mermaid syntax is displayed as text until a renderer is added.
 
 The default base is `/`. For GitHub Pages project hosting use `DOCS_BASE=/rxjs-topology-policy/ npm run docs:build`. PowerShell: `$env:DOCS_BASE='/rxjs-topology-policy/'; npm run docs:build`.
 
