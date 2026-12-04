@@ -20,12 +20,19 @@
     "check": "npm run verify && npm test && npm run typecheck",
     "example": "node examples/shopping-cart.mjs",
     "test:differential": "node --test test/differential.test.mjs",
-    "test:algebra": "node --test test/algebra.test.mjs"
+    "test:algebra": "node --test test/algebra.test.mjs",
+    "docs:prepare": "node scripts/prepare-docs.mjs",
+    "docs:dev": "npm run docs:prepare && vitepress dev docs",
+    "docs:build": "npm run docs:prepare && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:verify": "node scripts/verify-docs.mjs"
   },
   "dependencies": {
     "rxjs": "7.8.2"
   },
   "devDependencies": {
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "vite": "5.4.21",
+    "vitepress": "1.6.4"
   }
 }

@@ -120,6 +120,19 @@ Run `npm run check` on Node 22 with pinned dependencies. CI is the acceptance ga
 
 The initial failed run exposed an import-path defect in the reference test harness (root-only onErrorResumeNextWith). After correcting the oracle, all tests passed. No compiler change was required by that failure. The acceptance result establishes coverage of the specified finite tests, not universal behavioral equivalence. M04 proofs remain conditional arguments with regression witnesses, not machine-checked proofs; M06 tests the adapter against the same native backend rather than proving an independent RxJS implementation.
 
+## Documentation website
+
+The repository includes a Vite/VitePress documentation site with a milestone sidebar, local search and 114 generated operator references. The original analyses and JSON data remain the single source of truth.
+
+```sh
+npm install
+npm run docs:dev
+npm run docs:build
+npm run docs:preview
+```
+
+See [documentation instructions](docs/README.md) for generation, verification and deployment base configuration. GitHub Actions checks the production build; publication is not enabled by this setup.
+
 ## Documents
 
 - [Complete operator atlas](ATLAS.md) — every pipeable export, with topology, policies and behavior.

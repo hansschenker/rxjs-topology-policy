@@ -22,7 +22,7 @@ jobs:
         run: |
           npm run verify
           npm run test:coverage
-      - name: Install pinned RxJS and TypeScript
+      - name: Install pinned RxJS, TypeScript and documentation tools
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run native RxJS and structural tests
         run: npm test
@@ -30,3 +30,14 @@ jobs:
         run: npm run typecheck
       - name: Run shopping-cart example
         run: npm run example
+
+      - name: Build VitePress documentation
+        run: npm run docs:build
+      - name: Verify documentation routes and operator references
+        run: npm run docs:verify
+      - name: Upload static documentation preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitepress-docs
+          path: docs/.vitepress/dist
+          if-no-files-found: error
