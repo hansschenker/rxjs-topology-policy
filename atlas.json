@@ -1,0 +1,2137 @@
+{
+  "version": "7.8.2",
+  "sources": [
+    "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/operators/index.ts",
+    "https://github.com/ReactiveX/rxjs/blob/7.8.2/src/index.ts"
+  ],
+  "scope": "Public named pipeable functions; root static functions with colliding names excluded from pipeable root inventory",
+  "topologies": {
+    "P": "Production",
+    "T": "Transformation",
+    "C": "Combination",
+    "D": "Distribution",
+    "E": "Dynamic Expansion",
+    "F": "Flattening",
+    "B": "Buffering",
+    "W": "Windowing",
+    "S": "Consumption",
+    "R": "Feedback"
+  },
+  "policyFamilies": {
+    "value": {
+      "project": "Compute new values using a function or constant.",
+      "select": "Select matching values, properties or positions.",
+      "accumulate": "Maintain evolving state.",
+      "aggregate": "Summarize a sequence.",
+      "deduplicate": "Suppress repeated keys/values.",
+      "historyAll": "Remember all seen keys until reset.",
+      "historyLast": "Remember the latest relevant value/key.",
+      "compare": "Compare values or sequences.",
+      "quantify": "Evaluate a logical property.",
+      "supplement": "Introduce configured values.",
+      "suppress": "Suppress ordinary values, retain lifecycle.",
+      "annotate": "Attach metadata."
+    },
+    "coordination": {
+      "merge": "Forward concurrent fixed inputs.",
+      "concat": "Connect to fixed inputs serially.",
+      "latest": "Coordinate latest values of all inputs.",
+      "primaryLatest": "Emit on primary input with latest auxiliary values.",
+      "zip": "Match inputs by ordinal position.",
+      "race": "Select winning input and cancel others.",
+      "finalValues": "Combine final values after successful completion.",
+      "collectInputs": "Collect inner descriptions until outer completion before connecting."
+    },
+    "boundary": {
+      "count": "Group boundary determined by count.",
+      "time": "Group or duration boundary determined by time.",
+      "signal": "Boundary determined by a signal.",
+      "toggle": "Opening signal plus per-group closing selector.",
+      "when": "Fresh duration or closing selector.",
+      "key": "Route by key.",
+      "completion": "Use source completion as group/aggregation boundary."
+    },
+    "concurrency": {
+      "merge": "Overlap inner execution, optionally bounded.",
+      "switch": "Replace and unsubscribe previous inner.",
+      "concat": "Queue work and execute serially.",
+      "exhaust": "Ignore incoming work while busy."
+    },
+    "timing": {
+      "delay": "Delay release until time or duration signal.",
+      "debounce": "Release latest pending value after quietness.",
+      "throttle": "Limit forwarding during a duration.",
+      "audit": "Release latest value when duration started by a value ends.",
+      "sample": "Release latest unsampled value on sampling signal.",
+      "deadline": "Enforce time limits for emissions.",
+      "elapsed": "Measure time since subscription or prior value.",
+      "clock": "Read current clock."
+    },
+    "scheduling": {
+      "connection": "Schedule upstream connection.",
+      "notification": "Schedule downstream notification delivery."
+    },
+    "lifetime": {
+      "take": "Forward a bounded/guarded portion.",
+      "skip": "Suppress a bounded/guarded portion.",
+      "head": "Measure or select from beginning.",
+      "tail": "Measure or select relative to end.",
+      "count": "Use count/index as limit or trigger.",
+      "predicate": "Use value predicate as guard.",
+      "signal": "Use control signal as guard/trigger.",
+      "complete": "Act on successful completion.",
+      "error": "Act on failure.",
+      "reconnect": "Open new connection after terminal event.",
+      "empty": "Act when no applicable values exist.",
+      "exactlyOne": "Require exactly one matching value.",
+      "shortCircuit": "Terminate once result determined."
+    },
+    "sharing": {
+      "broadcast": "Distribute one execution to consumers.",
+      "current": "Expose current/initial value.",
+      "replay": "Replay retained history.",
+      "last": "Expose final value on completion.",
+      "manual": "Connect explicitly.",
+      "refCount": "Govern connection by subscriber count.",
+      "scoped": "Share within selector-controlled scope.",
+      "reset": "Control reset of connector/connection."
+    },
+    "recovery": {
+      "replace": "Select replacement source after failure or timeout.",
+      "resume": "Continue with next source after termination or failure.",
+      "fail": "Produce error when contract violated."
+    },
+    "observation": {
+      "next": "Observe next.",
+      "error": "Observe error.",
+      "complete": "Observe complete.",
+      "subscribe": "Observe connection opening.",
+      "unsubscribe": "Observe explicit/early cancellation.",
+      "finalize": "Observe finalization for any termination reason."
+    },
+    "protocol": {
+      "encode": "Turn next/error/complete into values.",
+      "decode": "Interpret notification values as protocol signals."
+    },
+    "source": {
+      "value": "Produce specified values.",
+      "sequence": "Generate/adapt a sequence.",
+      "event": "Produce from external events.",
+      "timer": "Produce via time and scheduling.",
+      "factory": "Create source at connection time.",
+      "conditional": "Choose source at connection time.",
+      "resource": "Tie resource to connection lifetime.",
+      "empty": "Complete without values.",
+      "never": "Remain silent without terminating.",
+      "error": "Terminate with error.",
+      "callback": "Adapt callback protocol.",
+      "adapt": "Convert external input into Observable."
+    }
+  },
+  "inventory": {
+    "root": [
+      "audit",
+      "auditTime",
+      "buffer",
+      "bufferCount",
+      "bufferTime",
+      "bufferToggle",
+      "bufferWhen",
+      "catchError",
+      "combineAll",
+      "combineLatestAll",
+      "combineLatestWith",
+      "concatAll",
+      "concatMap",
+      "concatMapTo",
+      "concatWith",
+      "connect",
+      "count",
+      "debounce",
+      "debounceTime",
+      "defaultIfEmpty",
+      "delay",
+      "delayWhen",
+      "dematerialize",
+      "distinct",
+      "distinctUntilChanged",
+      "distinctUntilKeyChanged",
+      "elementAt",
+      "endWith",
+      "every",
+      "exhaust",
+      "exhaustAll",
+      "exhaustMap",
+      "expand",
+      "filter",
+      "finalize",
+      "find",
+      "findIndex",
+      "first",
+      "flatMap",
+      "groupBy",
+      "ignoreElements",
+      "isEmpty",
+      "last",
+      "map",
+      "mapTo",
+      "materialize",
+      "max",
+      "mergeAll",
+      "mergeMap",
+      "mergeMapTo",
+      "mergeScan",
+      "mergeWith",
+      "min",
+      "multicast",
+      "observeOn",
+      "onErrorResumeNextWith",
+      "pairwise",
+      "pluck",
+      "publish",
+      "publishBehavior",
+      "publishLast",
+      "publishReplay",
+      "raceWith",
+      "reduce",
+      "refCount",
+      "repeat",
+      "repeatWhen",
+      "retry",
+      "retryWhen",
+      "sample",
+      "sampleTime",
+      "scan",
+      "sequenceEqual",
+      "share",
+      "shareReplay",
+      "single",
+      "skip",
+      "skipLast",
+      "skipUntil",
+      "skipWhile",
+      "startWith",
+      "subscribeOn",
+      "switchAll",
+      "switchMap",
+      "switchMapTo",
+      "switchScan",
+      "take",
+      "takeLast",
+      "takeUntil",
+      "takeWhile",
+      "tap",
+      "throttle",
+      "throttleTime",
+      "throwIfEmpty",
+      "timeInterval",
+      "timeout",
+      "timeoutWith",
+      "timestamp",
+      "toArray",
+      "window",
+      "windowCount",
+      "windowTime",
+      "windowToggle",
+      "windowWhen",
+      "withLatestFrom",
+      "zipAll",
+      "zipWith"
+    ],
+    "operators": [
+      "audit",
+      "auditTime",
+      "buffer",
+      "bufferCount",
+      "bufferTime",
+      "bufferToggle",
+      "bufferWhen",
+      "catchError",
+      "combineAll",
+      "combineLatest",
+      "combineLatestAll",
+      "combineLatestWith",
+      "concat",
+      "concatAll",
+      "concatMap",
+      "concatMapTo",
+      "concatWith",
+      "connect",
+      "count",
+      "debounce",
+      "debounceTime",
+      "defaultIfEmpty",
+      "delay",
+      "delayWhen",
+      "dematerialize",
+      "distinct",
+      "distinctUntilChanged",
+      "distinctUntilKeyChanged",
+      "elementAt",
+      "endWith",
+      "every",
+      "exhaust",
+      "exhaustAll",
+      "exhaustMap",
+      "expand",
+      "filter",
+      "finalize",
+      "find",
+      "findIndex",
+      "first",
+      "flatMap",
+      "groupBy",
+      "ignoreElements",
+      "isEmpty",
+      "last",
+      "map",
+      "mapTo",
+      "materialize",
+      "max",
+      "merge",
+      "mergeAll",
+      "mergeMap",
+      "mergeMapTo",
+      "mergeScan",
+      "mergeWith",
+      "min",
+      "multicast",
+      "observeOn",
+      "onErrorResumeNext",
+      "pairwise",
+      "partition",
+      "pluck",
+      "publish",
+      "publishBehavior",
+      "publishLast",
+      "publishReplay",
+      "race",
+      "raceWith",
+      "reduce",
+      "refCount",
+      "repeat",
+      "repeatWhen",
+      "retry",
+      "retryWhen",
+      "sample",
+      "sampleTime",
+      "scan",
+      "sequenceEqual",
+      "share",
+      "shareReplay",
+      "single",
+      "skip",
+      "skipLast",
+      "skipUntil",
+      "skipWhile",
+      "startWith",
+      "subscribeOn",
+      "switchAll",
+      "switchMap",
+      "switchMapTo",
+      "switchScan",
+      "take",
+      "takeLast",
+      "takeUntil",
+      "takeWhile",
+      "tap",
+      "throttle",
+      "throttleTime",
+      "throwIfEmpty",
+      "timeInterval",
+      "timeout",
+      "timeoutWith",
+      "timestamp",
+      "toArray",
+      "window",
+      "windowCount",
+      "windowTime",
+      "windowToggle",
+      "windowWhen",
+      "withLatestFrom",
+      "zip",
+      "zipAll",
+      "zipWith"
+    ]
+  },
+  "counts": {
+    "root": 107,
+    "subpath": 113,
+    "union": 114,
+    "classified": 114,
+    "topologies": 10,
+    "families": 11,
+    "qualifiedPolicies": 72,
+    "distinctLabels": 66
+  },
+  "operators": [
+    {
+      "name": "audit",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "timing.audit",
+        "boundary.when"
+      ],
+      "behavior": "Start duration on a value; release latest on duration next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "auditTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.audit",
+        "boundary.time"
+      ],
+      "behavior": "Audit using a scheduled duration.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "buffer",
+      "topologies": [
+        "Buffering",
+        "Combination"
+      ],
+      "policies": [
+        "boundary.signal"
+      ],
+      "behavior": "Emit and replace array on closing signal; flush on source completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferCount",
+      "topologies": [
+        "Buffering"
+      ],
+      "policies": [
+        "boundary.count"
+      ],
+      "behavior": "Open/close arrays by count; optional start interval.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferTime",
+      "topologies": [
+        "Buffering"
+      ],
+      "policies": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "behavior": "Time boundaries; optional creation interval, max size and scheduler.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferToggle",
+      "topologies": [
+        "Buffering",
+        "Dynamic Expansion",
+        "Combination"
+      ],
+      "policies": [
+        "boundary.toggle"
+      ],
+      "behavior": "Open on signal; close each buffer using its closing selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "bufferWhen",
+      "topologies": [
+        "Buffering",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "boundary.when"
+      ],
+      "behavior": "Close/reopen arrays via successive closing selectors.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "catchError",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "lifetime.error",
+        "recovery.replace"
+      ],
+      "behavior": "On error select replacement or rethrow; can return caught source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "policies": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "behavior": "Alias of combineLatestAll.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatest",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.latest"
+      ],
+      "behavior": "Legacy pipeable latest combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatestAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "policies": [
+        "coordination.collectInputs",
+        "coordination.latest"
+      ],
+      "behavior": "Collect inners until outer completes; then combine latest values.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "combineLatestWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.latest"
+      ],
+      "behavior": "Emit latest tuple when any input emits, once all have emitted.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concat",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.concat"
+      ],
+      "behavior": "Legacy pipeable sequential combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.concat"
+      ],
+      "behavior": "Queue inner descriptions and connect one at a time.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.concat"
+      ],
+      "behavior": "Queue outer values; project when capacity available; connect serially.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.concat",
+        "value.project"
+      ],
+      "behavior": "Constant-inner concatMap variant.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "concatWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.concat"
+      ],
+      "behavior": "Connect to fixed inputs sequentially after successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "connect",
+      "topologies": [
+        "Distribution",
+        "Transformation"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.scoped"
+      ],
+      "behavior": "Subscribe selector result before connecting one shared source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "count",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "behavior": "Emit count of values or predicate matches on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "debounce",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "timing.debounce",
+        "boundary.when"
+      ],
+      "behavior": "Replace duration per value; emit latest on duration next; flush on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "debounceTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.debounce",
+        "boundary.time"
+      ],
+      "behavior": "Quiet-period debounce; flush on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "defaultIfEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "value.supplement"
+      ],
+      "behavior": "Emit default if source completes without next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "delay",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "timing.delay",
+        "boundary.time",
+        "concurrency.merge"
+      ],
+      "behavior": "Delay values by time/date using scheduler; source error not delayed by delay itself.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "delayWhen",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "timing.delay",
+        "boundary.when",
+        "concurrency.merge"
+      ],
+      "behavior": "Release value on duration next, not duration completion alone in v7; optional subscription delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "dematerialize",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "protocol.decode"
+      ],
+      "behavior": "Interpret notification values as next/error/complete signals.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinct",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.deduplicate",
+        "value.historyAll",
+        "boundary.signal"
+      ],
+      "behavior": "Track seen keys; optional flush signal clears history.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinctUntilChanged",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "behavior": "Compare key against last emitted key; comparator and selector optional.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "distinctUntilKeyChanged",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.deduplicate",
+        "value.historyLast"
+      ],
+      "behavior": "Adjacent deduplication using property and optional comparator.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "elementAt",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.take",
+        "lifetime.shortCircuit",
+        "recovery.fail"
+      ],
+      "behavior": "Emit indexed value; complete early; optional default or error.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "endWith",
+      "topologies": [
+        "Combination",
+        "Production"
+      ],
+      "policies": [
+        "coordination.concat",
+        "value.supplement",
+        "lifetime.complete"
+      ],
+      "behavior": "Append configured values on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "every",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.quantify",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "behavior": "False on first predicate failure; true on successful completion otherwise.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaust",
+      "topologies": [
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.exhaust"
+      ],
+      "behavior": "Alias of exhaustAll.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaustAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.exhaust"
+      ],
+      "behavior": "Ignore inner descriptions while an inner is active.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "exhaustMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.exhaust"
+      ],
+      "behavior": "Ignore outer values while busy; do not invoke their projections.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "expand",
+      "topologies": [
+        "Feedback",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "behavior": "Recursively project and forward source/inner values; concurrency bound optional.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "filter",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select"
+      ],
+      "behavior": "Forward predicate matches; index available.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "finalize",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "observation.finalize"
+      ],
+      "behavior": "Run cleanup on completion, error or unsubscription.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "find",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "behavior": "Emit first match or undefined if none.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "findIndex",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select",
+        "lifetime.predicate",
+        "lifetime.shortCircuit",
+        "lifetime.empty"
+      ],
+      "behavior": "Emit first matching index or -1 if none.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "first",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select",
+        "lifetime.head",
+        "lifetime.shortCircuit",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "behavior": "First value/match; default or EmptyError if absent.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "flatMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.merge"
+      ],
+      "behavior": "Alias of mergeMap, not a generic policy-taking flatMap.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "groupBy",
+      "topologies": [
+        "Windowing",
+        "Distribution"
+      ],
+      "policies": [
+        "boundary.key",
+        "value.project",
+        "sharing.broadcast"
+      ],
+      "behavior": "Emit keyed groups; configurable element/duration/connector; groups multicast.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "ignoreElements",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.suppress"
+      ],
+      "behavior": "Suppress next; forward terminal signals.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "isEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.quantify",
+        "lifetime.empty",
+        "lifetime.shortCircuit"
+      ],
+      "behavior": "False on first next; true on empty completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "last",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select",
+        "lifetime.tail",
+        "lifetime.complete",
+        "lifetime.empty",
+        "recovery.fail"
+      ],
+      "behavior": "Last value/match on completion; default or EmptyError.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "map",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.project"
+      ],
+      "behavior": "Project each value and index; Observable-valued projection describes inner streams.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mapTo",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.project"
+      ],
+      "behavior": "Constant projection.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "materialize",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "protocol.encode"
+      ],
+      "behavior": "Reify next/error/complete; terminal notification value followed by completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "max",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "behavior": "Maximum via comparator; empty completes without value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "merge",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.merge"
+      ],
+      "behavior": "Legacy pipeable concurrent combination; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.merge"
+      ],
+      "behavior": "Connect concurrently to inners; queue when at limit.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.merge"
+      ],
+      "behavior": "Project and connect; queue outer values at capacity.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.merge",
+        "value.project"
+      ],
+      "behavior": "Constant-inner mergeMap with optional concurrency.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeScan",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "value.accumulate",
+        "concurrency.merge"
+      ],
+      "behavior": "Project using state/input; inner outputs update state; optional concurrency.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "mergeWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.merge"
+      ],
+      "behavior": "Forward concurrent fixed-source values as they arrive.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "min",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "behavior": "Minimum via comparator; empty completes without value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "multicast",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "behavior": "Subject or factory; connectable or selector-scoped overload.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "observeOn",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "scheduling.notification"
+      ],
+      "behavior": "Schedule next/error/complete delivery with optional delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "onErrorResumeNext",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "behavior": "Legacy pipeable alias of onErrorResumeNextWith; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "onErrorResumeNextWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.concat",
+        "recovery.resume"
+      ],
+      "behavior": "Continue to next source on completion or error; suppress prior errors.",
+      "imports": [
+        "rxjs"
+      ]
+    },
+    {
+      "name": "pairwise",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.accumulate",
+        "value.historyLast"
+      ],
+      "behavior": "Emit previous/current pair starting at second value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "partition",
+      "topologies": [
+        "Distribution",
+        "Transformation"
+      ],
+      "policies": [
+        "value.select"
+      ],
+      "behavior": "Return complementary filtered Observables; cold upstream may execute independently.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "pluck",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.project"
+      ],
+      "behavior": "Nested property projection; legacy map specialization.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publish",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "behavior": "Subject-based connectable or selector-scoped sharing.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishBehavior",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.current",
+        "sharing.manual"
+      ],
+      "behavior": "Connectable with initial/current BehaviorSubject value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishLast",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.last",
+        "sharing.manual"
+      ],
+      "behavior": "AsyncSubject-based connectable; final value on completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "publishReplay",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.manual",
+        "sharing.scoped"
+      ],
+      "behavior": "ReplaySubject-based sharing; history bounds and optional selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "race",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.race"
+      ],
+      "behavior": "Legacy pipeable race; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "raceWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.race"
+      ],
+      "behavior": "First next wins; cancel others; early terminal signal can terminate race.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "reduce",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.accumulate",
+        "value.aggregate",
+        "boundary.completion"
+      ],
+      "behavior": "Fold; emit final state on completion; seed governs empty behavior.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "refCount",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.refCount"
+      ],
+      "behavior": "Connect at first consumer; disconnect when last leaves.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "repeat",
+      "topologies": [
+        "Feedback",
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "behavior": "Reconnect on completion; configurable count and delay.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "repeatWhen",
+      "topologies": [
+        "Feedback",
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "lifetime.complete",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "behavior": "Completion feeds notifier; reconnect on notifier next; terminal signals govern lifetime.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "retry",
+      "topologies": [
+        "Feedback",
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.count",
+        "timing.delay"
+      ],
+      "behavior": "Reconnect on error; retry count, delay and resetOnSuccess configurable.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "retryWhen",
+      "topologies": [
+        "Feedback",
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "lifetime.error",
+        "lifetime.reconnect",
+        "lifetime.signal"
+      ],
+      "behavior": "Error feeds notifier; reconnect on notifier next; notifier terminals govern lifetime.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sample",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "policies": [
+        "timing.sample",
+        "boundary.signal"
+      ],
+      "behavior": "Emit latest unsampled source value on notifier next.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sampleTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.sample",
+        "boundary.time"
+      ],
+      "behavior": "Sample on periodic scheduler ticks.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "scan",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.accumulate"
+      ],
+      "behavior": "Emit evolving state after processing inputs; optional seed.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "sequenceEqual",
+      "topologies": [
+        "Combination",
+        "Transformation"
+      ],
+      "policies": [
+        "coordination.zip",
+        "value.compare",
+        "lifetime.shortCircuit",
+        "lifetime.complete"
+      ],
+      "behavior": "Compare by position; false on mismatch or differing length, true if equal.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "share",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "behavior": "Share via connector; configurable reset on error/complete/refCount zero.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "shareReplay",
+      "topologies": [
+        "Distribution"
+      ],
+      "policies": [
+        "sharing.broadcast",
+        "sharing.replay",
+        "sharing.refCount",
+        "sharing.reset"
+      ],
+      "behavior": "Retain history; optional refCount; reset on error but not successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "single",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "value.select",
+        "lifetime.exactlyOne",
+        "lifetime.predicate",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "behavior": "Require exactly one matching value; error on empty/no match/multiple.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skip",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.skip",
+        "lifetime.head",
+        "lifetime.count"
+      ],
+      "behavior": "Suppress first N.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipLast",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.skip",
+        "lifetime.tail",
+        "lifetime.count"
+      ],
+      "behavior": "Hold N pending values and emit earlier ones; discard final N.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipUntil",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "policies": [
+        "lifetime.skip",
+        "lifetime.signal"
+      ],
+      "behavior": "Suppress until notifier next; completion alone does not open gate.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "skipWhile",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.skip",
+        "lifetime.predicate"
+      ],
+      "behavior": "Suppress while predicate true; forward all after first false.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "startWith",
+      "topologies": [
+        "Combination",
+        "Production"
+      ],
+      "policies": [
+        "coordination.concat",
+        "value.supplement"
+      ],
+      "behavior": "Emit configured values before connecting to source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "subscribeOn",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "scheduling.connection"
+      ],
+      "behavior": "Schedule source connection, optionally delayed.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchAll",
+      "topologies": [
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.switch"
+      ],
+      "behavior": "Unsubscribe prior inner and connect latest.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchMap",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.switch"
+      ],
+      "behavior": "Cancel previous inner, then project/connect latest outer value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchMapTo",
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "concurrency.switch",
+        "value.project"
+      ],
+      "behavior": "Constant-inner switchMap variant.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "switchScan",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "value.accumulate",
+        "concurrency.switch"
+      ],
+      "behavior": "Project using state/input; replace prior inner; outputs update state.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "take",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.take",
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.shortCircuit"
+      ],
+      "behavior": "Forward first N and complete; zero does not connect to source.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeLast",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.take",
+        "lifetime.tail",
+        "lifetime.count",
+        "lifetime.complete"
+      ],
+      "behavior": "Retain last N and release on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeUntil",
+      "topologies": [
+        "Transformation",
+        "Combination"
+      ],
+      "policies": [
+        "lifetime.take",
+        "lifetime.signal",
+        "lifetime.shortCircuit"
+      ],
+      "behavior": "Complete on notifier next; notifier completion alone does not stop.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "takeWhile",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.take",
+        "lifetime.predicate",
+        "lifetime.shortCircuit"
+      ],
+      "behavior": "Complete on predicate failure; inclusive option.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "tap",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "observation.next",
+        "observation.error",
+        "observation.complete",
+        "observation.subscribe",
+        "observation.unsubscribe",
+        "observation.finalize"
+      ],
+      "behavior": "Optional observation hooks; intended pass-through; callback effects can alter behavior.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throttle",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "timing.throttle",
+        "boundary.when"
+      ],
+      "behavior": "Duration selector gates values; leading/trailing options.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throttleTime",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.throttle",
+        "boundary.time"
+      ],
+      "behavior": "Scheduled throttling; leading/trailing options.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "throwIfEmpty",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "lifetime.empty",
+        "lifetime.complete",
+        "recovery.fail"
+      ],
+      "behavior": "Replace empty completion with error from factory.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeInterval",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.elapsed",
+        "value.annotate"
+      ],
+      "behavior": "Attach elapsed time from connection or previous value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeout",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "timing.deadline",
+        "recovery.fail",
+        "recovery.replace"
+      ],
+      "behavior": "First/each deadline; cancel timed-out source, error or select fallback.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timeoutWith",
+      "topologies": [
+        "Transformation",
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policies": [
+        "timing.deadline",
+        "recovery.replace"
+      ],
+      "behavior": "Legacy timeout with configured replacement.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "timestamp",
+      "topologies": [
+        "Transformation"
+      ],
+      "policies": [
+        "timing.clock",
+        "value.annotate"
+      ],
+      "behavior": "Attach clock reading per value.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "toArray",
+      "topologies": [
+        "Buffering"
+      ],
+      "policies": [
+        "boundary.completion"
+      ],
+      "behavior": "Collect all values, emit array (even empty) on successful completion.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "window",
+      "topologies": [
+        "Windowing",
+        "Combination"
+      ],
+      "policies": [
+        "boundary.signal"
+      ],
+      "behavior": "Open initial window; close/reopen on boundary signal.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowCount",
+      "topologies": [
+        "Windowing"
+      ],
+      "policies": [
+        "boundary.count"
+      ],
+      "behavior": "Open/close inner streams by count; optional start interval.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowTime",
+      "topologies": [
+        "Windowing"
+      ],
+      "policies": [
+        "boundary.time",
+        "boundary.count"
+      ],
+      "behavior": "Scheduled windows; optional creation interval and maximum size.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowToggle",
+      "topologies": [
+        "Windowing",
+        "Dynamic Expansion",
+        "Combination"
+      ],
+      "policies": [
+        "boundary.toggle"
+      ],
+      "behavior": "Open on signal; close each window via selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "windowWhen",
+      "topologies": [
+        "Windowing",
+        "Dynamic Expansion"
+      ],
+      "policies": [
+        "boundary.when"
+      ],
+      "behavior": "Close/reopen windows with fresh closing selector.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "withLatestFrom",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.primaryLatest"
+      ],
+      "behavior": "Primary next emits after each auxiliary has emitted.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zip",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.zip"
+      ],
+      "behavior": "Legacy pipeable zip; root name is static.",
+      "imports": [
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zipAll",
+      "topologies": [
+        "Flattening",
+        "Combination"
+      ],
+      "policies": [
+        "coordination.collectInputs",
+        "coordination.zip"
+      ],
+      "behavior": "Collect inners until outer completes, then zip by position.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    },
+    {
+      "name": "zipWith",
+      "topologies": [
+        "Combination"
+      ],
+      "policies": [
+        "coordination.zip"
+      ],
+      "behavior": "Pair fixed inputs by position; finish when no more tuple possible.",
+      "imports": [
+        "rxjs",
+        "rxjs/operators"
+      ]
+    }
+  ]
+}
