@@ -1,0 +1,32 @@
+name: Verify topology-policy implementation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify atlas, grammar and dependency-free compiler coverage
+        run: |
+          npm run verify
+          npm run test:coverage
+      - name: Install pinned RxJS and TypeScript
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run native RxJS and structural tests
+        run: npm test
+      - name: Check TypeScript API
+        run: npm run typecheck
+      - name: Run shopping-cart example
+        run: npm run example
